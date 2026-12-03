@@ -1,5 +1,5 @@
 ---
-# Report: Monte Carlo Tree Search with UCT for Tic-Tac-Toe
+# Report: Monte Carlo Tree Search with UCT for Tic-Tac-Toe and Xiangqi
 
 <!-- IEEE Conference Paper Format — min 4-5 pages -->
 <!-- Language: English -->
@@ -13,7 +13,7 @@
 
 ## Abstract (≤ 200 words)
 
-We present an implementation and empirical comparison of two classical game-tree search algorithms—Minimax with Alpha-Beta pruning and Monte Carlo Tree Search with Upper Confidence Bound applied to Trees (MCTS-UCT)—on classic 3×3 Tic-Tac-Toe, 15×15 five-in-a-row (Gomoku), and 10×9 Chinese Chess (Xiangqi, bonus extension). Alpha-Beta pruning reduces the visited node count of Minimax by 71.8% at depth 4 on 3×3, 88.0% at depth 3 on 15×15, and 81.8% at depth 3 on Xiangqi (reaching 92.4% with Zobrist transposition tables, quiescence search, and MVV-LVA/Killer/History move ordering). On 3×3 Tic-Tac-Toe, MCTS-UCT with ≥ 1000 iterations achieves 0 losses across 50 alternating-first-move games against both a random agent and an optimal depth-9 Alpha-Beta opponent. On 15×15, heuristic rollout improves win rate by +16.0% (76.0% → 92.0%) and Progressive Bias reaches 98.0% at 150 iterations. On Xiangqi, tie-breaking by `(N, W)` and `[0.05, 0.95]` bounded rollout rewards enable MCTS-UCT to win 90.0–100.0% against random play even at 50–200 iterations, while head-to-head matches show that 2-ply Alpha-Beta and 3-ply Negamax-TT+QS decisively defeat 100-iteration MCTS (20–0), highlighting the necessity of deep tactical search or learned value/policy priors in chess-like domains.
+We present an implementation and empirical comparison of two classical game-tree search algorithms—Minimax with Alpha-Beta pruning and Monte Carlo Tree Search with Upper Confidence Bound applied to Trees (MCTS-UCT)—on classic 3×3 Tic-Tac-Toe, 15×15 five-in-a-row (Gomoku), and 10×9 Chinese Chess (Xiangqi, bonus extension). Alpha-Beta pruning reduces the visited node count of Minimax by 71.8% at depth 4 on 3×3, 88.0% at depth 3 on 15×15, and 81.8% at depth 3 on Xiangqi (reaching 92.4% with Zobrist transposition tables, quiescence search, and MVV-LVA/Killer/History move ordering). On 3×3 Tic-Tac-Toe, MCTS-UCT with ≥ 1000 iterations achieves 0 losses across 50 alternating-first-move games against both a random agent and an optimal depth-9 Alpha-Beta opponent. On 15×15, heuristic rollout improves win rate by +16.0% (76.0% → 92.0%) and Progressive Bias reaches 98.0% at 150 iterations. On Xiangqi, tie-breaking by `(N, W)` and `[0.05, 0.95]` bounded rollout rewards enable MCTS-UCT to win 90.0–100.0% against random play even at 50–200 iterations, while 50-game head-to-head matches show 2-ply Alpha-Beta defeating 100-iteration MCTS (49–1) and 3-ply Negamax-TT+QS sweeping 2-ply Alpha-Beta (50–0), highlighting the necessity of deep tactical search or learned value/policy priors in chess-like domains.
 
 **Keywords:** Minimax, Alpha-Beta Pruning, MCTS, UCT, Multi-Armed Bandit, Tic-Tac-Toe, Gomoku, Xiangqi
 
@@ -145,17 +145,17 @@ To apply the exact same `MinimaxAgent`, `AlphaBetaAgent`, and `MCTSAgent` to Xia
 
 ## 4. Experimental Setup
 
-All experiments were executed in Python 3.14 (NumPy, Matplotlib) on a 12-core CPU using parallel game workers (`ProcessPoolExecutor`) with deterministic per-game seeds and alternating first-player assignment (`X` on even games, `O` on odd games) to eliminate first-move bias.
+All experiments were executed in Python 3.14 (NumPy, Matplotlib) on a 12-core CPU using parallel game workers (`ProcessPoolExecutor`) for large multi-game benchmarks, with deterministic per-game seeds and alternating first-player assignment (`X` on even games, `O` on odd games) to eliminate first-move bias.
 
 | Experiment | Board | Opponent | Config | Games / Config | Metrics |
 |---|---|---|---|---|---|
 | Minimax vs Alpha-Beta | 3×3 & 15×15 | Self (fixed test states) | depth ∈ {1..4} (3×3), {1..3} (15×15) | 1 state | Nodes visited, reduction (%) |
-| MCTS `c` × iterations | 3×3 | Random agent | c ∈ {0.5, 1.0, 1.4, 2.0}, iters ∈ {50..2000} | 100 | W/D/L, win rate (%), ms/move |
+| MCTS `c` × iterations | 3×3 | Random agent | c ∈ {0.5, 1.0, 1.4, 2.0}, iters ∈ {50..5000} | 100 | W/D/L, win rate (%), ms/move |
 | MCTS `c` × iterations | 15×15 | Random agent | c ∈ {0.5, 1.0, 1.4, 2.0}, iters ∈ {100, 200, 500} | 50 | W/D/L, win rate (%), ms/move |
-| Never-lose verification | 3×3 | Alpha-Beta (depth 9) & Random | c ∈ {1.0, 1.414}, iters ∈ {100, 500, 1000, 2000} | 50 | Wins, draws, losses |
+| Never-lose verification | 3×3 | Alpha-Beta (depth 9) & Random | c ∈ {1.0, 1.414}, iters ∈ {100, 500, 1000, 2000, 5000} | 50 | Wins, draws, losses |
 | Rollout comparison | 3×3 & 15×15 | Random agent | c = √2, iters = 500 (3×3) / 200 (15×15) | 100 (3×3) / 50 (15×15) | W/D/L, win rate (%), ms/move |
 | UCT variants & PB | 3×3 & 15×15 | AB (d=9) & Random | c = 1.0, iters = 300/200 (3×3), 150 (15×15) | 100 (3×3) / 50 (15×15) | Win/Non-loss (%), ms/move |
-| Xiangqi Node & MCTS | 10×9 Xiangqi | Random, AB (d=2), MCTS | d ∈ {1..3}, c ∈ {0.5..2.0}, iters ∈ {50..200} | 30–50 (vs Rand) / 20 (H2H) | Nodes, Win (%), ms/move |
+| Xiangqi Node & MCTS | 10×9 Xiangqi | Random, AB (d=2), MCTS | d ∈ {1..3}, c ∈ {0.5..2.0}, iters ∈ {50..200} | 50 | Nodes, Win (%), ms/move |
 
 ---
 
@@ -186,29 +186,33 @@ Against an optimal depth-9 Alpha-Beta opponent (which searches the entire 3×3 g
 | Alpha-Beta (depth 9) | 1.0 | 500 | 0 | 48 | 2 |
 | Alpha-Beta (depth 9) | 1.0 | 1000 | 0 | 50 | **0** |
 | Alpha-Beta (depth 9) | 1.0 | 2000 | 0 | 50 | **0** |
+| Alpha-Beta (depth 9) | 1.0 | 5000 | 0 | 50 | **0** |
 | Alpha-Beta (depth 9) | 1.414 | 100 | 0 | 41 | 9 |
 | Alpha-Beta (depth 9) | 1.414 | 500 | 0 | 48 | 2 |
 | Alpha-Beta (depth 9) | 1.414 | 1000 | 0 | 50 | **0** |
 | Alpha-Beta (depth 9) | 1.414 | 2000 | 0 | 50 | **0** |
+| Alpha-Beta (depth 9) | 1.414 | 5000 | 0 | 50 | **0** |
 | Random | 1.0 | 100 | 46 | 2 | 2 |
 | Random | 1.0 | 500 | 41 | 9 | **0** |
 | Random | 1.0 | 1000 | 40 | 10 | **0** |
 | Random | 1.0 | 2000 | 44 | 6 | **0** |
+| Random | 1.0 | 5000 | 41 | 9 | **0** |
 | Random | 1.414 | 100 | 44 | 2 | 4 |
 | Random | 1.414 | 500 | 41 | 9 | **0** |
 | Random | 1.414 | 1000 | 41 | 9 | **0** |
 | Random | 1.414 | 2000 | 44 | 6 | **0** |
+| Random | 1.414 | 5000 | 43 | 7 | **0** |
 
 ### 5.3 Win Rate vs Iterations (3×3 and 15×15)
 
 **3×3 Board (100 games per configuration, vs Random):**
 
-| c | 50 iters | 100 iters | 200 iters | 500 iters | 1000 iters | 2000 iters |
-|---:|---:|---:|---:|---:|---:|---:|
-| 0.5 | 82.0% (82/10/8) | 81.0% (81/18/1) | 91.0% (91/8/1) | 89.0% (89/9/2) | 87.0% (87/13/0) | 87.0% (87/13/0) |
-| 1.0 | 81.0% (81/13/6) | 81.0% (81/17/2) | 88.0% (88/10/2) | 87.0% (87/13/0) | 88.0% (88/12/0) | 88.0% (88/12/0) |
-| 1.4 | 87.0% (87/8/5) | 90.0% (90/8/2) | 84.0% (84/15/1) | 86.0% (86/14/0) | 84.0% (84/16/0) | 90.0% (90/10/0) |
-| 2.0 | 87.0% (87/7/6) | 83.0% (83/10/7) | 86.0% (86/13/1) | 90.0% (90/10/0) | 85.0% (85/15/0) | 82.0% (82/18/0) |
+| c | 50 iters | 100 iters | 200 iters | 500 iters | 1000 iters | 2000 iters | 5000 iters |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.5 | 82.0% (82/10/8) | 81.0% (81/18/1) | 91.0% (91/8/1) | 89.0% (89/9/2) | 87.0% (87/13/0) | 87.0% (87/13/0) | 82.0% (82/18/0) |
+| 1.0 | 81.0% (81/13/6) | 81.0% (81/17/2) | 88.0% (88/10/2) | 87.0% (87/13/0) | 88.0% (88/12/0) | 88.0% (88/12/0) | 89.0% (89/11/0) |
+| 1.4 | 87.0% (87/8/5) | 90.0% (90/8/2) | 84.0% (84/15/1) | 86.0% (86/14/0) | 84.0% (84/16/0) | 90.0% (90/10/0) | 81.0% (81/19/0) |
+| 2.0 | 87.0% (87/7/6) | 83.0% (83/10/7) | 86.0% (86/13/1) | 90.0% (90/10/0) | 85.0% (85/15/0) | 82.0% (82/18/0) | 87.0% (87/13/0) |
 
 ![Win Rate vs Iterations 3x3](../assets/figures/winrate_vs_iterations_3x3.png)
 
@@ -287,19 +291,19 @@ Snapshot after `iterations = 1000`, `c = 1.0` on the 3×3 test state (X at `(1,1
 
 ![Minimax vs Alpha-Beta Xiangqi](../assets/figures/nodes_minimax_vs_ab_xiangqi.png)
 
-**MCTS-UCT `c × iterations` & Rollout Ablation vs Random (`max_plies = 200`):**
-- Across `30` alternating games per configuration (`c ∈ {0.5, 1.0, 1.4, 2.0}`, `iters ∈ {50, 100, 200}`), MCTS with `xiangqi_heuristic_rollout` achieved **90.0%–100.0%** win rate (0%–3.3% loss rate overall; `c = 1.4` achieved **100.0% (30/30)** at all three budgets, averaging `36.8 / 76.6 / 184.1 ms/move`).
+**MCTS-UCT `c × iterations` & Rollout Ablation vs Random (`max_plies = 200`, `50` games/config):**
+- Across `50` alternating games per configuration (`c ∈ {0.5, 1.0, 1.4, 2.0}`, `iters ∈ {50, 100, 200}`), MCTS with `xiangqi_heuristic_rollout` achieved **90.0%–100.0%** win rate (`c = 1.4` achieved **98.0% (49/1/0)** at `50` iterations and **100.0% (50/0/0)** at `100` and `200` iterations, averaging `43.7 / 88.6 / 196.9 ms/move`).
 - At `iters = 100, c = 1.414` (`50` games vs Random): `Random Rollout` scored **100.0%** (50/0/0, `65.0 ms/move`, `58.5` plies), `Heuristic Rollout` scored **98.0%** (49/1/0, `82.1 ms/move`), and `Heuristic + Progressive Bias` scored **100.0%** (50/0/0, `87.6 ms/move`).
 
 ![Xiangqi MCTS Summary](../assets/figures/xiangqi_mcts_comparison.png)
 
-**Head-to-Head Matchups (`20` alternating games/pair):**
+**Head-to-Head Matchups (`50` alternating games/pair):**
 
 | Matchup | W / D / L | Win Rate | Avg ms/move | Avg Plies |
 |---|---:|---:|---:|---:|
-| MCTS (Heur+PB, 100) vs MCTS (Rand, 100) | 6 / 1 / 13 | 30.0% | 76.4 ms | 71.9 |
-| MCTS (Heur+PB, 100) vs Alpha-Beta (d=2) | 0 / 0 / 20 | **0.0%** | 81.0 ms | 73.4 |
-| Engine AI (d=3) vs Alpha-Beta (d=2) | 20 / 0 / 0 | **100.0%** | 48.3 ms | 46.3 |
+| MCTS (Heur+PB, 100) vs MCTS (Rand, 100) | 17 / 2 / 31 | 34.0% | 93.7 ms | 76.2 |
+| MCTS (Heur+PB, 100) vs Alpha-Beta (d=2) | 1 / 0 / 49 | **2.0%** | 91.3 ms | 67.9 |
+| Engine AI (d=3) vs Alpha-Beta (d=2) | 50 / 0 / 0 | **100.0%** | 55.7 ms | 46.4 |
 
 ---
 
@@ -317,13 +321,13 @@ Snapshot after `iterations = 1000`, `c = 1.0` on the 3×3 test state (X at `(1,1
 
 **RQ6 (UCT Ablations & Progressive Bias):** Removing `ln` (`no_ln`) or both `√` and `ln` (`linear`) causes the exploration term to grow polynomially with `N_parent`, preventing UCT from concentrating visits on strong moves: non-loss rate against optimal Alpha-Beta on 3×3 drops from 96.0% to 76.0% and 65.0%, and 15×15 win rate drops from 52.0% to 34.0%. Removing only `√` (`no_sqrt`) over-penalizes early visits and lowers 15×15 win rate to 44.0%. Conversely, adding Progressive Bias (`H_i / (N_i + 1)`) boosts 15×15 win rate at 150 iterations from **52.0% to 98.0% (+46.0%)** while reducing average move time (2,709 ms → 2,390 ms) because games finish in fewer moves.
 
-**RQ7 (Bonus — Extension to Xiangqi):** At depth 3 on Xiangqi (`b = 44`), plain Alpha-Beta cuts nodes by 81.8% (`81,630 → 14,880`), while the specialized `Engine AI` cuts nodes by **92.4%** (`6,221`) even with Iterative Deepening and Quiescence Search overhead, and defeats plain Alpha-Beta (`d=2`) **20–0 (100.0%)** in `48.3 ms/move`. For MCTS, `(N, W)` tie-breaking and `[0.05, 0.95]` bounded `tanh` rewards raise win rate against Random from stalemate-prone draws to **90–100%** across `50–200` iterations. However, head-to-head results reveal a fundamental contrast between Tic-Tac-Toe and chess-like domains: `MCTS (Heur+PB, 100)` loses **0–20** to `Alpha-Beta (d=2)` and **6–13** to `MCTS (Rand, 100)`. With `b ≈ 44`, 100 iterations allocate only ~2.3 visits per root move—far too shallow to detect 2-ply tactical combinations—and greedy PST advancement in `heuristic_rollout`/`Progressive Bias` pushes pieces onto undefended squares without a tactical safety check, whereas `Alpha-Beta (d=2)` deterministically punishes every hanging piece. This underscores why competitive chess/Xiangqi MCTS requires either much deeper budgets or AlphaZero-style learned policy/value networks.
+**RQ7 (Bonus — Extension to Xiangqi):** At depth 3 on Xiangqi (`b = 44`), plain Alpha-Beta cuts nodes by 81.8% (`81,630 → 14,880`), while the specialized `Engine AI` cuts nodes by **92.4%** (`6,221`) even with Iterative Deepening and Quiescence Search overhead, and sweeps plain Alpha-Beta (`d=2`) **50–0 (100.0%)** in `55.7 ms/move`. For MCTS, `(N, W)` tie-breaking and `[0.05, 0.95]` bounded `tanh` rewards raise win rate against Random from stalemate-prone draws to **90–100%** across `50–200` iterations. However, unlike Tic-Tac-Toe's exact one-ply win/block heuristic (`+16.0%` on 15×15), Xiangqi's lightweight capture+PST heuristic rollout did **not** outperform uniform random rollout: both hit the ceiling against Random (`98.0%` vs `100.0%`), and over `50` head-to-head games `MCTS (Heur+PB, 100)` won only **34.0%** (`17–2–31`) against `MCTS (Rand, 100)` and **2.0%** (`1–0–49`) against `Alpha-Beta (d=2)`. With `b ≈ 44` (~2.3 visits per root move at 100 iterations), greedy PST advancement without multi-ply recapture verification (SEE) exposes pieces to counter-captures, whereas random rollouts remain unbiased. This underscores why competitive chess/Xiangqi MCTS requires either much deeper budgets or AlphaZero-style learned policy/value networks.
 
 **Limitations:**
 1. On 15×15, capping rollouts at `MAX_ROLLOUT_STEPS = 30` keeps runtime practical, but most early-game rollouts terminate undecided (`0.5`), flattening root `W/N` values around `0.50–0.53` (Section 5.4). Evaluating truncated rollouts with `evaluate()` instead of returning `0.5` would provide stronger signal.
 2. `MCTSAgent` rebuilds the search tree from scratch on every move (no tree reuse) and `Board.get_legal_moves()` recomputes the radius-2 neighborhood from `move_history` on every call.
 3. Alpha-Beta depth 3 on 15×15 lacks move ordering and double-threat detection in `evaluate()`, making it vulnerable to multi-move forks.
-4. On Xiangqi, `Engine AI` resolves 3-fold repetition as a draw without distinguishing perpetual check/chase rules, and lacks an opening book or endgame tablebase.
+4. On Xiangqi, `Engine AI` resolves 3-fold repetition as a draw without distinguishing perpetual check/chase rules, lacks an opening book or endgame tablebase, and pure-Python simulation cost (`b = 44`) combined with early saturation vs. Random (`98–100%`) motivated capping iteration sweeps at `500` on 15×15 and `200` on Xiangqi (across `50` alternating games/config).
 
 ---
 

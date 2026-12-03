@@ -36,7 +36,7 @@
 
 \title[Minimax-AB \& MCTS-UCT]{Phân tích So sánh Minimax cắt tỉa Alpha-Beta và MCTS-UCT cho Tic-Tac-Toe, Gomoku và Cờ Tướng}
 \subtitle{Bài tập lớn học phần Trí Tuệ Nhân Tạo}
-\author[Minh \& Bảo (UET-VNU)]{Phạm Thiên Minh \quad\textbullet\quad Lục Gia Bảo}
+\author[Minh \& Bảo (UET-VNU)]{Phạm Thiên Minh \texorpdfstring{\quad\textbullet\quad}{, } Lục Gia Bảo}
 \institute[UET-VNU]{Trường Đại học Công nghệ --- Đại học Quốc gia Hà Nội (UET-VNU)\\[2pt]
 \scriptsize\textit{Ghi chú: Thành viên Nguyễn Khắc Trọng đang nghỉ học tạm thời nên không tham gia dự án.}}
 \date{Tháng 12, 2026}
@@ -373,7 +373,7 @@
             \begin{itemize}\setlength{\itemsep}{2pt}
                 \item $100$ iters: còn thua $11/50$ ($c=1{,}0$) và $9/50$ ($c=1{,}414$).
                 \item $500$ iters: còn thua $2/50$ trước AB(d=9); \textbf{0 thua} trước Random.
-                \item \textbf{$\ge 1000$ iters: 0/50 ván thua} ($50$ hòa trước AB, $40$--$44$ thắng trước Random).
+                \item \textbf{$\ge 1000$ iters (tới $5000$): 0/50 ván thua} ($50$ hòa trước AB, $40$--$44$ thắng trước Random).
             \end{itemize}
         \end{block}
         \begin{exampleblock}{Khảo sát hằng số $c$ trên $15\times 15$ (50 ván)}
@@ -406,10 +406,10 @@
         \begin{table}
             \centering
             \scriptsize
-            \setlength{\tabcolsep}{2.5pt}
+            \setlength{\tabcolsep}{2pt}
             \begin{tabular}{@{}lcc@{}}
                 \toprule
-                \textbf{Biến thể UCT} & \textbf{$3\times 3$ vs AB (Không thua)} & \textbf{$15\times 15$ (150 iters)} \\
+                \textbf{Biến thể UCT} & \textbf{$3\times 3$ vs AB} & \textbf{$15\times 15$ (150 iters)} \\
                 \midrule
                 Standard UCT & \textbf{96,0\%} & 52,0\% (2,71s) \\
                 No-sqrt & 95,0\% & 44,0\% (2,63s) \\
@@ -435,7 +435,7 @@
         \column{0.52\textwidth}
         \centering
         \includegraphics[width=0.98\linewidth, height=0.62\textheight, keepaspectratio]{../assets/figures/xiangqi_mcts_comparison.png}\\[3pt]
-        \scriptsize MCTS thắng \textbf{90--100\%} trước Random ($c=1{,}4$ đạt \textbf{100\%} ở 50/100/200 iters).
+        \scriptsize MCTS thắng \textbf{90--100\%} trước Random (50 ván/cấu hình; $c=1{,}4$ đạt \textbf{98--100\%}).
 
         \column{0.46\textwidth}
         \begin{table}
@@ -444,20 +444,20 @@
             \setlength{\tabcolsep}{2.5pt}
             \begin{tabular}{@{}lrrr@{}}
                 \toprule
-                \textbf{Đối đầu (20 ván)} & \textbf{T/H/B} & \textbf{Thắng} & \textbf{ms/mv} \\
+                \textbf{Đối đầu (50 ván)} & \textbf{T/H/B} & \textbf{Thắng} & \textbf{ms/mv} \\
                 \midrule
-                MCTS(Heur+PB) vs MCTS(Rand) & 6/1/13 & 30,0\% & 76,4 \\
-                MCTS(Heur+PB) vs AB(d=2) & 0/0/20 & \textbf{0,0\%} & 81,0 \\
+                MCTS(Heur+PB) vs MCTS(Rand) & 17/2/31 & 34,0\% & 93,7 \\
+                MCTS(Heur+PB) vs AB(d=2) & 1/0/49 & \textbf{2,0\%} & 91,3 \\
                 \rowcolor{UETLight}
-                \textbf{Engine AI(d=3) vs AB(d=2)} & \textbf{20/0/0} & \textbf{100,0\%} & \textbf{48,3} \\
+                \textbf{Engine AI(d=3) vs AB(d=2)} & \textbf{50/0/0} & \textbf{100,0\%} & \textbf{55,7} \\
                 \bottomrule
             \end{tabular}
         \end{table}
         \begin{alertblock}{Nhận xét then chốt}
             \scriptsize
             \begin{itemize}\setlength{\itemsep}{2pt}
-                \item \textbf{Engine AI (d=3)} áp đảo tuyệt đối ($20$--$0$, $48{,}3$~ms/nước) nhờ TT + Quiescence + Move Ordering.
-                \item Với $b=44$, MCTS $100$ iters ($\approx 2{,}3$ lượt/nhánh) chưa thấy đòn chiến thuật 2 bước $\rightarrow$ thua \texttt{AB(d=2)}, khẳng định vì sao cờ chiến thuật cần tìm sâu hoặc mạng neural AlphaZero.
+                \item \textbf{Engine AI (d=3)} áp đảo \texttt{AB(d=2)} ($50$--$0$, $55{,}7$~ms/nước) nhờ TT + Quiescence + Move Ordering.
+                \item Với $b=44$, MCTS $100$ iters ($\approx 2{,}3$ lượt/nhánh) thua \texttt{AB(d=2)} ($1$--$49$) và heuristic đẩy quân thiếu kiểm tra ăn lại (SEE) thua rollout ngẫu nhiên ($17$--$31$).
             \end{itemize}
         \end{alertblock}
     \end{columns}
@@ -503,7 +503,7 @@
             \begin{itemize}\setlength{\itemsep}{4pt}
                 \item Cài đặt và so sánh toàn diện \textbf{Minimax + Alpha-Beta} và \textbf{MCTS-UCT} trên 3 mức độ phức tạp: $3\times 3$, $15\times 15$, Cờ Tướng $10\times 9$.
                 \item Chứng minh thực nghiệm MCTS không thua trên $3\times 3$ ($\ge 1000$ iters) và vai trò thiết yếu của $\sqrt{\cdot}$, $\ln$ trong UCT.
-                \item \textbf{Progressive Bias} nâng tỷ lệ thắng $15\times 15$ từ $52{,}0\% \rightarrow \mathbf{98{,}0\%}$; \textbf{Engine AI} Cờ Tướng giảm $\mathbf{92{,}4\%}$ số nút và thắng \textbf{20--0}.
+                \item \textbf{Progressive Bias} nâng tỷ lệ thắng $15\times 15$ từ $52{,}0\% \rightarrow \mathbf{98{,}0\%}$; \textbf{Engine AI} Cờ Tướng giảm $\mathbf{92{,}4\%}$ số nút và thắng \textbf{50--0}.
             \end{itemize}
         \end{block}
 

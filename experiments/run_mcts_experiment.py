@@ -128,7 +128,7 @@ def run_experiment():
             "board_size": 3,
             "win_len": 3,
             "n_games": 100,
-            "iteration_list": [50, 100, 200, 500, 1000, 2000],
+            "iteration_list": [50, 100, 200, 500, 1000, 2000, 5000],
             "label": "3x3",
         },
         {
@@ -182,5 +182,52 @@ def run_experiment():
             )
 
 
+def run_supplement_3x3_5000():
+    c_values = [0.5, 1.0, 1.4, 2.0]
+    workers = max(1, (os.cpu_count() or 4) - 2)
+    results_dir = os.path.join(os.path.dirname(__file__), "results")
+    rate_path = os.path.join(results_dir, "mcts_c_experiment_3x3.json")
+    detail_path = os.path.join(results_dir, "mcts_c_detail_3x3.json")
+
+    with open(rate_path, "r", encoding="utf-8") as f:
+        save_rates = json.load(f)
+    with open(detail_path, "r", encoding="utf-8") as f:
+        save_detail = json.load(f)
+
+    with ProcessPoolExecutor(max_workers=workers) as executor:
+        print("\n=== Bổ sung 3x3 iterations = 5000 (100 ván/c) ===", flush=True)
+        for c in c_values:
+            print(f"  c={c:<4} iterations = 5000: ", end="", flush=True)
+            res = run_match(
+                iters=5000,
+                c=c,
+                n_games=100,
+                board_size=3,
+                win_len=3,
+                executor=executor,
+            )
+            save_rates.setdefault(str(c), {})["5000"] = res["winrate"]
+            save_detail.setdefault(str(c), {})["5000"] = res
+
+    with open(rate_path, "w", encoding="utf-8") as f:
+        json.dump(save_rates, f, indent=2)
+    with open(detail_path, "w", encoding="utf-8") as f:
+        json.dump(save_detail, f, indent=2)
+
+    winrate_data = {
+        float(c): {int(k): v for k, v in imap.items()}
+        for c, imap in save_rates.items()
+    }
+    plot_winrate_vs_iterations(
+        winrate_data,
+        save=True,
+        filename="winrate_vs_iterations_3x3.png",
+        title_suffix="3x3",
+    )
+
+
 if __name__ == "__main__":
-    run_experiment()
+    if "--supplement-3x3-5000" in sys.argv:
+        run_supplement_3x3_5000()
+    else:
+        run_experiment()

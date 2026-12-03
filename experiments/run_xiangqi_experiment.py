@@ -141,15 +141,25 @@ def run_match(executor, spec_a: dict, spec_b: dict, n_games: int, max_plies: int
     }
 
 
-def run(quick: bool = False):
+def run(quick: bool = False, reuse_ablation: bool = False):
     os.makedirs(RESULTS_DIR, exist_ok=True)
-    workers = min(8, max(1, (os.cpu_count() or 4) - 2))
-    n_c = 6 if quick else 30
+    workers = min(10, max(1, (os.cpu_count() or 4) - 2))
+    n_c = 6 if quick else 50
     n_ab = 6 if quick else 50
-    n_h2h = 6 if quick else 20
+    n_h2h = 6 if quick else 50
 
-    print("=== 1) Số nút duyệt: Minimax vs Alpha-Beta vs Engine AI (khai cuộc Cờ tướng) ===", flush=True)
-    nodes = count_nodes()
+    json_path = os.path.join(RESULTS_DIR, "xiangqi_experiments.json")
+    existing = {}
+    if reuse_ablation and not quick and os.path.exists(json_path):
+        with open(json_path, "r", encoding="utf-8") as f:
+            existing = json.load(f)
+
+    if reuse_ablation and "nodes" in existing:
+        print("=== 1) Tái sử dụng kết quả số nút duyệt đã có ===", flush=True)
+        nodes = existing["nodes"]
+    else:
+        print("=== 1) Số nút duyệt: Minimax vs Alpha-Beta vs Engine AI (khai cuộc Cờ tướng) ===", flush=True)
+        nodes = count_nodes()
 
     c_values = [1.0] if quick else [0.5, 1.0, 1.4, 2.0]
     iter_list = [50, 100] if quick else [50, 100, 200]
@@ -157,7 +167,7 @@ def run(quick: bool = False):
     out = {
         "nodes": nodes,
         "mcts_c_vs_iters": {},
-        "rollout_ablation": {},
+        "rollout_ablation": existing.get("rollout_ablation", {}) if reuse_ablation else {},
         "head_to_head": {},
     }
     _save_json(out, quick)
@@ -185,23 +195,27 @@ def run(quick: bool = False):
                 )
         _save_json(out, quick)
 
-        print(f"\n=== 3) So sánh Rollout & Progressive Bias (iters=100, c=1.414, vs Random, {n_ab} ván) ===", flush=True)
-        ablation_specs = [
-            ("random",       {"kind": "mcts", "iters": 100, "c": math.sqrt(2), "rollout": "random",    "variant": "standard"}),
-            ("heuristic",    {"kind": "mcts", "iters": 100, "c": math.sqrt(2), "rollout": "heuristic", "variant": "standard"}),
-            ("heuristic_pb", {"kind": "mcts", "iters": 100, "c": math.sqrt(2), "rollout": "heuristic", "variant": "progressive_bias"}),
-        ]
-        ablation_plot = {}
-        for label, spec in ablation_specs:
-            r = run_match(ex, spec, {"kind": "random"}, n_ab)
-            out["rollout_ablation"][label] = r
-            ablation_plot[label] = r["winrate"]
-            print(
-                f"  {label:<14}: W={r['wins']:>2} D={r['draws']:>2} L={r['losses']:>2} "
-                f"| Win={r['winrate']:>5.1f}% | {r['avg_move_ms']} ms/nước | {r['avg_plies']} plies",
-                flush=True,
-            )
-        _save_json(out, quick)
+        if reuse_ablation and len(out["rollout_ablation"]) == 3 and all(v.get("games") == n_ab for v in out["rollout_ablation"].values()):
+            print(f"\n=== 3) Tái sử dụng kết quả Rollout & Progressive Bias ({n_ab} ván) ===", flush=True)
+            ablation_plot = {k: out["rollout_ablation"][k]["winrate"] for k in ("random", "heuristic", "heuristic_pb")}
+        else:
+            print(f"\n=== 3) So sánh Rollout & Progressive Bias (iters=100, c=1.414, vs Random, {n_ab} ván) ===", flush=True)
+            ablation_specs = [
+                ("random",       {"kind": "mcts", "iters": 100, "c": math.sqrt(2), "rollout": "random",    "variant": "standard"}),
+                ("heuristic",    {"kind": "mcts", "iters": 100, "c": math.sqrt(2), "rollout": "heuristic", "variant": "standard"}),
+                ("heuristic_pb", {"kind": "mcts", "iters": 100, "c": math.sqrt(2), "rollout": "heuristic", "variant": "progressive_bias"}),
+            ]
+            ablation_plot = {}
+            for label, spec in ablation_specs:
+                r = run_match(ex, spec, {"kind": "random"}, n_ab)
+                out["rollout_ablation"][label] = r
+                ablation_plot[label] = r["winrate"]
+                print(
+                    f"  {label:<14}: W={r['wins']:>2} D={r['draws']:>2} L={r['losses']:>2} "
+                    f"| Win={r['winrate']:>5.1f}% | {r['avg_move_ms']} ms/nước | {r['avg_plies']} plies",
+                    flush=True,
+                )
+            _save_json(out, quick)
 
         print(f"\n=== 4) Đối đầu trực tiếp ({n_h2h} ván/cặp) ===", flush=True)
         h2h_pairs = [
@@ -251,4 +265,4 @@ def run(quick: bool = False):
 
 
 if __name__ == "__main__":
-    run(quick="--quick" in sys.argv)
+    run(quick="--quick" in sys.argv, reuse_ablation="--reuse-ablation" in sys.argv)

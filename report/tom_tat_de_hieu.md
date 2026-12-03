@@ -352,8 +352,9 @@ Năm 2006, Kocsis & Szepesvári áp dụng UCB1 vào từng tầng của cây tr
 
 ### Kết quả thực nghiệm Cờ Tướng
 - **Số nút duyệt (depth 3, khai cuộc)**: Minimax `81.630` → Alpha-Beta `14.880` (**-81,8%**) → Engine AI `6.221` (**-92,4%**, dù đã tính cả Iterative Deepening `d=1..3` và Quiescence Search).
-- **MCTS vs Random (`max_plies = 200`)**: Đạt **90,0%–100,0%** tỷ lệ thắng across `c ∈ {0.5, 1.0, 1.4, 2.0}` và `iters ∈ {50, 100, 200}` (`c = 1.4` thắng **100% (30/30)** ở cả 3 mức).
-- **Đối đầu trực tiếp (20 ván đổi lượt)**:
-  - `Engine AI (d=3)` vs `Alpha-Beta (d=2)`: **100,0% (20–0)** trong `48,3 ms/nước`.
-  - `MCTS (Heur+PB, 100 iters)` vs `Alpha-Beta (d=2)`: **0,0% (0–20)**, và vs `MCTS (Rand, 100 iters)`: **30,0% (6–1–13)**.
-  - *Bài học rút ra*: Với `b = 44`, 100 iterations (~2,3 lượt thăm/nhánh gốc) chưa đủ nhìn ra đòn phối hợp 2 nước, và heuristic đẩy quân lên cao dễ lao vào bẫy chiến thuật trước Alpha-Beta — lý giải vì sao Cờ Vua/Cờ Tướng đòi hỏi tìm kiếm sâu có Quiescence hoặc mạng neural policy/value như AlphaZero.
+- **MCTS vs Random (`max_plies = 200`, `50` ván/cấu hình)**: Đạt **90,0%–100,0%** tỷ lệ thắng across `c ∈ {0.5, 1.0, 1.4, 2.0}` và `iters ∈ {50, 100, 200}` (`c = 1.4` thắng **98% (49/1/0)** ở `50` iters và **100% (50/0/0)** ở `100` và `200` iters).
+- **Đối đầu trực tiếp (50 ván đổi lượt)**:
+  - `Engine AI (d=3)` vs `Alpha-Beta (d=2)`: **100,0% (50–0)** trong `55,7 ms/nước`.
+  - `MCTS (Heur+PB, 100 iters)` vs `Alpha-Beta (d=2)`: **2,0% (1–0–49)**, và vs `MCTS (Rand, 100 iters)`: **34,0% (17–2–31)**.
+  - *Hỏi: Vì sao Heuristic Rollout thắng lớn ở Caro (+16%) nhưng lại không vượt Random (98% vs 100%, đối đầu thua 17–31) ở Cờ Tướng?*
+    → Ở Caro, `heuristic_rollout` kiểm tra **thắng/chặn ngay 1 nước** (tín hiệu tất định, chính xác 100%). Ở Cờ Tướng, việc ăn quân hay đẩy quân theo bảng điểm vị trí (PST) mà **không kiểm tra ăn lại nhiều bước (SEE / Quiescence)** lại tạo thiên lệch (bias) khiến MCTS đẩy quân lên quá cao rồi bị bắt ngược, trong khi rollout ngẫu nhiên giữ đánh giá không thiên lệch. Cùng với `b = 44` (~2,3 lượt thăm/nhánh gốc ở 100 iters), đây là minh chứng thực tế lý giải vì sao Cờ Vua/Cờ Tướng đòi hỏi tìm kiếm Alpha-Beta sâu có Quiescence hoặc mạng neural policy/value như AlphaZero.

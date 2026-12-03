@@ -47,6 +47,14 @@
       "games": 100,
       "winrate": 87.0,
       "avg_move_ms": 130.4
+    },
+    "5000": {
+      "wins": 82,
+      "draws": 18,
+      "losses": 0,
+      "games": 100,
+      "winrate": 82.0,
+      "avg_move_ms": 204.22
     }
   },
   "1.0": {
@@ -97,6 +105,14 @@
       "games": 100,
       "winrate": 88.0,
       "avg_move_ms": 184.12
+    },
+    "5000": {
+      "wins": 89,
+      "draws": 11,
+      "losses": 0,
+      "games": 100,
+      "winrate": 89.0,
+      "avg_move_ms": 360.6
     }
   },
   "1.4": {
@@ -147,6 +163,14 @@
       "games": 100,
       "winrate": 90.0,
       "avg_move_ms": 169.05
+    },
+    "5000": {
+      "wins": 81,
+      "draws": 19,
+      "losses": 0,
+      "games": 100,
+      "winrate": 81.0,
+      "avg_move_ms": 366.97
     }
   },
   "2.0": {
@@ -197,6 +221,14 @@
       "games": 100,
       "winrate": 82.0,
       "avg_move_ms": 167.55
+    },
+    "5000": {
+      "wins": 87,
+      "draws": 13,
+      "losses": 0,
+      "games": 100,
+      "winrate": 87.0,
+      "avg_move_ms": 378.2
     }
   }
 }

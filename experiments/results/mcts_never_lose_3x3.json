@@ -24,6 +24,12 @@
         "draws": 50,
         "losses": 0,
         "games": 50
+      },
+      "5000": {
+        "wins": 0,
+        "draws": 50,
+        "losses": 0,
+        "games": 50
       }
     },
     "1.414": {
@@ -46,6 +52,12 @@
         "games": 50
       },
       "2000": {
+        "wins": 0,
+        "draws": 50,
+        "losses": 0,
+        "games": 50
+      },
+      "5000": {
         "wins": 0,
         "draws": 50,
         "losses": 0,
@@ -78,6 +90,12 @@
         "draws": 6,
         "losses": 0,
         "games": 50
+      },
+      "5000": {
+        "wins": 41,
+        "draws": 9,
+        "losses": 0,
+        "games": 50
       }
     },
     "1.414": {
@@ -102,6 +120,12 @@
       "2000": {
         "wins": 44,
         "draws": 6,
+        "losses": 0,
+        "games": 50
+      },
+      "5000": {
+        "wins": 43,
+        "draws": 7,
         "losses": 0,
         "games": 50
       }
