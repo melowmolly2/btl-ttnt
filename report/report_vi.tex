@@ -20,7 +20,7 @@
 
 \begin{document}
 
-\title{Phân tích so sánh Minimax cắt tỉa Alpha-Beta và MCTS-UCT cho trò chơi Tic-Tac-Toe}
+\title{Phân tích so sánh Minimax cắt tỉa Alpha-Beta và MCTS-UCT cho Tic-Tac-Toe và Cờ Tướng}
 
 \author{
 \IEEEauthorblockN{Phạm Thiên Minh}
@@ -39,11 +39,11 @@ Hà Nội, Việt Nam}
 \maketitle
 
 \begin{abstract}
-Báo cáo trình bày việc cài đặt và so sánh thực nghiệm hai thuật toán tìm kiếm cây trò chơi kinh điển---Minimax với cắt tỉa Alpha-Beta và Tìm kiếm cây Monte Carlo kết hợp UCT (MCTS-UCT)---trên cả bàn cờ Tic-Tac-Toe $3\times 3$ cổ điển và bàn cờ $15\times 15$ năm quân thẳng hàng (Gomoku / Cờ caro). Cắt tỉa Alpha-Beta giúp giảm $71{,}8\%$ số nút duyệt của Minimax ở độ sâu $4$ trên bàn $3\times 3$ và giảm $88{,}0\%$ ở độ sâu $3$ trên bàn $15\times 15$ mà không làm thay đổi nước đi được chọn. Trên bàn $3\times 3$, MCTS-UCT với $\ge 1000$ vòng lặp đạt $0$ ván thua qua $50$ ván đổi lượt đi trước khi đấu với cả tác tử ngẫu nhiên lẫn đối thủ Alpha-Beta tối ưu ở độ sâu $9$. Khi khảo sát hằng số khám phá $c \in \{0{,}5;\ 1{,}0;\ 1{,}4;\ 2{,}0\}$, giá trị $c = 0{,}5$ hội tụ nhanh nhất khi ngân sách vòng lặp thấp trên bàn $15\times 15$ (tỷ lệ thắng $100\%$ ở $200$ vòng lặp), trong khi $c \in \{1{,}0;\ 1{,}4\}$ đạt $100\%$ ($50/50$) ở $500$ vòng lặp. Thay thế mô phỏng ngẫu nhiên bằng mô phỏng heuristic chiến thuật một bước giúp tăng tỷ lệ thắng thêm $+6{,}0\%$ trên bàn $3\times 3$ ($84{,}0\% \rightarrow 90{,}0\%$) và $+16{,}0\%$ trên bàn $15\times 15$ ($76{,}0\% \rightarrow 92{,}0\%$), minh họa nguyên lý nền tảng của mạng giá trị (value network) và mạng chính sách (policy network) trong các hệ thống hiện đại như AlphaGo. Báo cáo cũng trình bày cơ sở toán học của UCT từ bài toán Multi-Armed Bandit và giải thích lý do chọn nước đi cuối cùng theo số lần thăm $N$ thay vì tỷ lệ thắng $W/N$.
+Báo cáo trình bày việc cài đặt và so sánh thực nghiệm hai thuật toán tìm kiếm cây trò chơi kinh điển---Minimax với cắt tỉa Alpha-Beta và Tìm kiếm cây Monte Carlo kết hợp UCT (MCTS-UCT)---trên bàn cờ Tic-Tac-Toe $3\times 3$, bàn cờ $15\times 15$ năm quân thẳng hàng (Gomoku) và bàn Cờ Tướng $10\times 9$ (Xiangqi, phần mở rộng bonus). Cắt tỉa Alpha-Beta giúp giảm $71{,}8\%$ số nút duyệt ở độ sâu $4$ trên bàn $3\times 3$, $88{,}0\%$ ở độ sâu $3$ trên bàn $15\times 15$, và $81{,}8\%$ ở độ sâu $3$ trên Cờ Tướng (đạt $92{,}4\%$ khi kết hợp bảng băm Zobrist, tìm kiếm yên tĩnh Quiescence và sắp xếp nước đi MVV-LVA/Killer/History). Trên bàn $3\times 3$, MCTS-UCT với $\ge 1000$ vòng lặp đạt $0$ ván thua qua $50$ ván trước cả tác tử ngẫu nhiên lẫn Alpha-Beta tối ưu độ sâu $9$. Trên bàn $15\times 15$, rollout heuristic giúp tăng tỷ lệ thắng $+16{,}0\%$ ($76{,}0\% \rightarrow 92{,}0\%$) và Progressive Bias đạt $98{,}0\%$ ở $150$ vòng lặp. Khi mở rộng sang Cờ Tướng với phá hòa theo $(N, W)$ và phần thưởng rollout giới hạn trong $[0{,}05;\ 0{,}95]$, MCTS đạt tỷ lệ thắng $90{,}0$--$100{,}0\%$ trước đối thủ ngẫu nhiên ở $50$--$200$ vòng lặp, trong khi đối đầu trực tiếp cho thấy Alpha-Beta $2$ tầng và Negamax-TT+QS $3$ tầng thắng tuyệt đối MCTS $100$ vòng lặp ($20$--$0$), làm nổi bật vai trò của tìm kiếm chiến thuật sâu hoặc mạng định hướng trong các trò chơi cờ phức tạp.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Minimax, Cắt tỉa Alpha-Beta, MCTS, UCT, Multi-Armed Bandit, Tic-Tac-Toe, Gomoku
+Minimax, Cắt tỉa Alpha-Beta, MCTS, UCT, Multi-Armed Bandit, Tic-Tac-Toe, Gomoku, Cờ Tướng
 \end{IEEEkeywords}
 
 \section{Giới thiệu}
@@ -57,6 +57,7 @@ Nghiên cứu này tập trung trả lời năm câu hỏi nghiên cứu (RQ):
     \item \textbf{RQ4:} Mô phỏng heuristic cải thiện MCTS bao nhiêu so với mô phỏng ngẫu nhiên, và đánh đổi về thời gian chạy ra sao?
     \item \textbf{RQ5:} Vì sao nước đi cuối cùng nên được chọn theo số lần thăm $N$ lớn nhất thay vì tỷ lệ thắng thực nghiệm $W/N$?
     \item \textbf{RQ6 (Mở rộng):} Các biến thể công thức UCT (bỏ $\sqrt{\cdot}$, bỏ $\ln$, hoặc bỏ cả hai) và cải tiến Progressive Bias ảnh hưởng thế nào đến hiệu năng tìm kiếm?
+    \item \textbf{RQ7 (Bonus -- Cờ Tướng):} Minimax, Alpha-Beta (có và không có TT, Quiescence, Move Ordering) và MCTS-UCT thể hiện ra sao khi mở rộng sang bài toán cờ bất đối xứng ($10\times 9$ Cờ Tướng)?
 \end{itemize}
 
 \section{Phát biểu bài toán}
@@ -66,6 +67,7 @@ Trò chơi được mô hình hóa như một trò chơi hai người, tổng b�
     \item \textbf{Hành động $a$:} Đặt quân của người chơi hiện tại vào một ô trống. Để giữ không gian tìm kiếm khả thi trên bàn $15\times 15$, hàm \texttt{get\_legal\_moves()} giới hạn các nước ứng viên trong vùng lân cận khoảng cách Chebyshev $\text{radius} = 2$ quanh các quân đã đặt (và bắt buộc đánh ô trung tâm $(\lfloor n/2 \rfloor, \lfloor n/2 \rfloor)$ khi bàn trống). Bán kính $2$ giúp giữ lại các nước đe dọa cách một ô như \texttt{\_ O \_ O \_}.
     \item \textbf{Điều kiện dừng:} Có $\text{win\_len}$ quân liên tiếp theo hàng ngang, cột dọc hoặc đường chéo ($3$ trên bàn $3\times 3$; $5$ trên bàn $15\times 15$), hoặc bàn cờ đầy (hòa).
     \item \textbf{Hàm lợi ích:} Với Minimax/Alpha-Beta là $+1{,}000{,}000$ (thắng), $-1{,}000{,}000$ (thua), $0$ (hòa), hoặc điểm lượng giá $\text{eval}(s, p)$ khi chạm giới hạn độ sâu. Với MCTS-UCT là $1{,}0$ (thắng), $0{,}5$ (hòa hoặc mô phỏng bị cắt), và $0{,}0$ (thua), nằm trong đoạn $[0, 1]$ theo yêu cầu của UCB1.
+    \item \textbf{Bài toán mở rộng ($10\times 9$ Cờ Tướng):} Mỗi bên có $16$ quân thuộc $7$ loại (\texttt{K, A, B, N, R, C, P}; Đỏ đi trước). Bộ sinh nước đi cài đặt đầy đủ luật cung, sông, cản chân Mã, cản mắt Tượng, Pháo nhảy ngòi và chống hai Tướng đối mặt, khớp chuẩn \texttt{perft} từ thế khai cuộc ($44$, $1.920$, $79.666$ và $3.290.240$ nước ở độ sâu $1$--$4$). Chiếu bí/hết nước đi là thua; lặp thế Zobrist $3$ lần hoặc đạt $\text{max\_plies} = 200$ tính hòa.
 \end{itemize}
 
 \section{Phương pháp}
@@ -157,6 +159,14 @@ khớp với cận dưới tiệm cận Lai--Robbins $\Omega(\ln N)$ sai khác m
     trong đó $H_i = \frac{1}{2}\bigl(1 + \tanh(\text{eval}(s_i, p_i)/5000)\bigr) \in (0, 1)$ được tính một lần và lưu cache trên nút. Khi $N_i \to \infty$, $H_i/(N_i+1) \to 0$, giữ nguyên tính tối ưu tiệm cận của UCT nhưng định hướng tốt hơn ở giai đoạn đầu trên bàn lớn.
 \end{itemize}
 
+\subsection{Mở rộng tìm kiếm sang Cờ Tướng}
+Để áp dụng thống nhất các tác tử \texttt{MinimaxAgent}, \texttt{AlphaBetaAgent} và \texttt{MCTSAgent} trên Cờ Tướng, lớp \texttt{XiangqiBoard} bọc bộ máy \texttt{Position} cùng ba cải tiến chuyên biệt:
+\begin{enumerate}
+    \item \textbf{Engine Alpha-Beta chuyên biệt (\texttt{XiangqiEngineAgent}):} Negamax cắt tỉa Alpha-Beta, tìm kiếm sâu dần (Iterative Deepening), bảng băm Zobrist $64$-bit ($400.000$ mục), tìm kiếm yên tĩnh (Quiescence Search) cho các nước ăn quân, mở rộng khi bị chiếu và sắp xếp nước đi (\texttt{TT move} $\rightarrow$ MVV-LVA $\rightarrow$ Killer $\rightarrow$ History), kết hợp bảng giá trị quân và điểm vị trí tăng dần.
+    \item \textbf{Giới hạn điểm cắt bước \& Phá hòa $(N, W)$:} Với hệ số phân nhánh khai cuộc $b = 44$, MCTS ở ngân sách thấp ($50$--$200$ vòng lặp) thường xuất hiện các nhánh có cùng số lần thăm $N$. Thuật toán phá hòa bằng $W$ trong \texttt{most\_visited\_child()} và nén điểm ước lượng khi cắt rollout ($\text{max\_steps} = 12$) cũng như Progressive Bias vào đoạn $[0{,}05;\ 0{,}95]$ theo $0{,}5 + 0{,}45\tanh(\Delta s / \sigma)$, giữ khoảng cách tối thiểu $+0{,}05$ để luôn ưu tiên chiếu bí ($1{,}0$).
+    \item \textbf{Rollout định hướng ăn quân:} \texttt{xiangqi\_heuristic\_rollout} ưu tiên các nước ăn quân không lỗ chất ($\text{material}_{\text{bị ăn}} \ge \text{material}_{\text{tấn công}}$), nếu không có sẽ bốc tối đa $k = 3$ nước yên tĩnh hợp lệ và chọn nước có điểm bàn cờ cao nhất.
+\end{enumerate}
+
 \section{Thiết lập thực nghiệm}
 Toàn bộ thực nghiệm được chạy trên Python 3.14 (NumPy, Matplotlib) với CPU 12 nhân, sử dụng các tiến trình song song (\texttt{ProcessPoolExecutor}), seed cố định theo từng ván và đổi lượt đi trước luân phiên ($X$ ở ván chẵn, $O$ ở ván lẻ) để loại bỏ lợi thế đi trước. Bảng~\ref{tab:setup} tóm tắt các cấu hình thực nghiệm.
 
@@ -164,7 +174,8 @@ Toàn bộ thực nghiệm được chạy trên Python 3.14 (NumPy, Matplotlib)
 \centering
 \caption{Tóm tắt các cấu hình thực nghiệm}
 \label{tab:setup}
-\setlength{\tabcolsep}{3.5pt}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}llll@{}}
 \toprule
 Thí nghiệm & Bàn cờ & Đối thủ & Số ván \\
@@ -175,6 +186,7 @@ MCTS $c \times$ iters & $15\times 15$ & Random & 50 \\
 Kiểm chứng không thua & $3\times 3$ & AB (d=9), Rand & 50 \\
 So sánh Rollout & $3\times 3$ / $15\times 15$ & Random & 100 / 50 \\
 Biến thể UCT & $3\times 3$ / $15\times 15$ & AB (d=9), Rand & 100 / 50 \\
+Cờ Tướng (bonus) & $10\times 9$ & Rand, AB(d=2), MCTS & 30--50 / 20 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -374,6 +386,58 @@ Tuyến tính & 65,0\% (0/65/35) & 83,0\% / 93,0\% & 34,0\% (17/0/33) / 3.066 \\
 \label{fig:uct_variants}
 \end{figure}
 
+\subsection{Mở rộng (Bonus): Cờ Tướng $10\times 9$}
+Bảng~\ref{tab:xiangqi_nodes} và Hình~\ref{fig:nodes_xiangqi} so sánh số nút duyệt tại thế khai cuộc \texttt{START\_FEN}. Ở độ sâu~$3$, Alpha-Beta thuần giảm $81{,}8\%$ số nút ($81.630 \rightarrow 14.880$), trong khi \texttt{XiangqiEngineAgent} chỉ duyệt $6.221$ nút ($-92{,}4\%$) dù đã bao gồm Iterative Deepening ($1..3$) và Quiescence Search.
+
+\begin{table}[t]
+\centering
+\caption{Số nút khai cuộc Cờ Tướng: Minimax vs Alpha-Beta vs Engine AI}
+\label{tab:xiangqi_nodes}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+Độ sâu & Minimax & Alpha-Beta & Engine AI & Mức giảm AB / Engine \\
+\midrule
+1 & 44 & 44 & 116* & 0,0\% / *gồm QS \\
+2 & 1.964 & 1.184 & 1.445 & 39,7\% / 26,4\% \\
+3 & 81.630 & 14.880 & \textbf{6.221} & \textbf{81,8\% / 92,4\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{../assets/figures/nodes_minimax_vs_ab_xiangqi.png}
+\caption{So sánh số nút duyệt trên thế cờ khai cuộc Cờ Tướng.}
+\label{fig:nodes_xiangqi}
+\end{figure}
+
+Trước đối thủ ngẫu nhiên ($\text{max\_plies}=200$, $30$ ván/cấu hình), MCTS dùng \texttt{xiangqi\_heuristic\_rollout} đạt tỷ lệ thắng $90{,}0$--$100{,}0\%$ qua các mức $c \in \{0{,}5;\ 1{,}0;\ 1{,}4;\ 2{,}0\}$ và $\text{iters} \in \{50, 100, 200\}$, trong đó $c=1{,}4$ thắng $100{,}0\%$ ($30/30$) ở cả ba ngưỡng ($36{,}8$/$76{,}6$/$184{,}1$~ms/nước). Ở $100$ vòng lặp ($50$ ván vs Random), cấu hình Random, Heuristic và Heuristic+PB lần lượt đạt $100{,}0\%$ ($65{,}0$~ms), $98{,}0\%$ ($82{,}1$~ms) và $100{,}0\%$ ($87{,}6$~ms) (Hình~\ref{fig:mcts_xiangqi}). Tuy nhiên, khi đối đầu trực tiếp ($20$ ván đổi lượt, Bảng~\ref{tab:xiangqi_h2h}), Alpha-Beta độ sâu $2$ thắng tuyệt đối MCTS $100$ vòng lặp ($20$--$0$), còn \texttt{Engine AI (d=3)} thắng tuyệt đối \texttt{Alpha-Beta (d=2)} ($20$--$0$) với chỉ $48{,}3$~ms/nước.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{../assets/figures/xiangqi_mcts_comparison.png}
+\caption{Tỷ lệ thắng MCTS trên Cờ Tướng theo $c$ (trái) và so sánh chiến lược rollout tại $100$ vòng lặp (phải).}
+\label{fig:mcts_xiangqi}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Đối đầu trực tiếp trên Cờ Tướng (20 ván đổi lượt)}
+\label{tab:xiangqi_h2h}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Cặp đấu & T/H/B & Thắng & ms/nước & Nước \\
+\midrule
+MCTS(Heur+PB,100) vs MCTS(Rand,100) & 6/1/13 & 30,0\% & 76,4 & 71,9 \\
+MCTS(Heur+PB,100) vs AB(d=2) & 0/0/20 & \textbf{0,0\%} & 81,0 & 73,4 \\
+Engine AI(d=3) vs AB(d=2) & 20/0/0 & \textbf{100,0\%} & 48,3 & 46,3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Thảo luận}
 
 \textbf{RQ1 (Hiệu quả cắt tỉa Alpha-Beta):} Alpha-Beta cắt giảm $71{,}8\%$ số nút ở độ sâu $4$ trên bàn $3\times 3$ và $88{,}0\%$ ở độ sâu $3$ trên bàn $15\times 15$. Mức tiết kiệm tăng mạnh theo hệ số phân nhánh và độ sâu, lý giải vì sao Minimax thuần không thể dùng quá độ sâu $2$ trên bàn cờ caro $15\times 15$.
@@ -388,10 +452,12 @@ Tuyến tính & 65,0\% (0/65/35) & 83,0\% / 93,0\% & 34,0\% (17/0/33) / 3.066 \\
 
 \textbf{RQ6 (Biến thể UCT \& Progressive Bias):} Việc bỏ $\ln$ (\texttt{no\_ln}) hoặc bỏ cả $\sqrt{\cdot}$ và $\ln$ (\texttt{linear}) khiến số hạng khám phá tăng theo đa thức của $N_{\mathrm{parent}}$, làm UCT không tập trung được vào các nhánh mạnh ($96{,}0\% \rightarrow 76{,}0\% / 65{,}0\%$ không thua trên $3\times 3$; $52{,}0\% \rightarrow 34{,}0\%$ thắng trên $15\times 15$). Chỉ bỏ $\sqrt{\cdot}$ (\texttt{no\_sqrt}) phạt quá nặng các nút ít thăm và làm tỷ lệ thắng trên $15\times 15$ giảm còn $44{,}0\%$. Ngược lại, bổ sung Progressive Bias ($H_i/(N_i+1)$) nâng tỷ lệ thắng trên $15\times 15$ ở $150$ vòng lặp từ $52{,}0\%$ lên $98{,}0\%$ ($+46{,}0\%$) đồng thời giảm thời gian mỗi nước ($2.709 \rightarrow 2.390$~ms) do ván đấu kết thúc sớm hơn.
 
-\textbf{Hạn chế:} (1) Trên bàn $15\times 15$, giới hạn rollout ở $30$ bước giúp thời gian chạy khả thi nhưng khiến phần lớn mô phỏng ở khai cuộc dừng ở trạng thái chưa phân thắng bại ($0{,}5$), làm giá trị $W/N$ tại gốc dồn quanh $0{,}50$--$0{,}53$ (Bảng~\ref{tab:root_stats}); dùng \texttt{evaluate()} chấm điểm khi cắt rollout sẽ cho tín hiệu mạnh hơn. (2) \texttt{MCTSAgent} dựng lại cây từ đầu ở mỗi nước đi (chưa tái sử dụng cây), và \texttt{Board.get\_legal\_moves()} tính lại vùng lân cận bán kính $2$ từ \texttt{move\_history} ở mỗi lần gọi. (3) Alpha-Beta độ sâu $3$ trên $15\times 15$ chưa có sắp xếp nước đi (move ordering) và chưa nhận diện đòn đôi trong \texttt{evaluate()}, nên vẫn dễ bị bẫy nhiều nước.
+\textbf{RQ7 (Mở rộng sang Cờ Tướng):} Trên Cờ Tướng $10\times 9$ ($b = 44$), Alpha-Beta giảm $81{,}8\%$ số nút ở độ sâu $3$, trong khi \texttt{XiangqiEngineAgent} giảm tới $92{,}4\%$ và thắng tuyệt đối Alpha-Beta thuần ($d=2$) $20$--$0$ nhờ TT, Quiescence Search và sắp xếp nước đi MVV-LVA/Killer/History. Nhờ phá hòa $(N, W)$ và chuẩn hóa phần thưởng $[0{,}05;\ 0{,}95]$, MCTS ngân sách thấp ($50$--$200$ vòng lặp) thắng đối thủ ngẫu nhiên $90$--$100\%$. Tuy nhiên khi đối đầu trực tiếp, MCTS $100$ vòng lặp ($\approx 2{,}3$ lượt thăm/nhánh gốc) thua $0$--$20$ trước Alpha-Beta $2$ tầng và thua $6$--$13$ trước MCTS rollout ngẫu nhiên vì xu hướng đẩy quân tiến lên theo bảng điểm vị trí mà thiếu kiểm tra an toàn $2$ tầng dễ làm mất quân. Điều này lý giải vì sao các trò chơi cờ chiến thuật đòi hỏi tìm kiếm sâu hoặc mạng policy/value học sâu như AlphaZero~\cite{silver2016}.
+
+\textbf{Hạn chế:} (1) Trên bàn $15\times 15$, giới hạn rollout ở $30$ bước giúp thời gian chạy khả thi nhưng khiến phần lớn mô phỏng ở khai cuộc dừng ở trạng thái chưa phân thắng bại ($0{,}5$), làm giá trị $W/N$ tại gốc dồn quanh $0{,}50$--$0{,}53$ (Bảng~\ref{tab:root_stats}); dùng \texttt{evaluate()} chấm điểm khi cắt rollout sẽ cho tín hiệu mạnh hơn. (2) \texttt{MCTSAgent} dựng lại cây từ đầu ở mỗi nước đi (chưa tái sử dụng cây), và \texttt{Board.get\_legal\_moves()} tính lại vùng lân cận bán kính $2$ từ \texttt{move\_history} ở mỗi lần gọi. (3) Alpha-Beta độ sâu $3$ trên $15\times 15$ chưa có sắp xếp nước đi (move ordering) và chưa nhận diện đòn đôi trong \texttt{evaluate()}, nên vẫn dễ bị bẫy nhiều nước. (4) Trên Cờ Tướng, lặp thế cờ $3$ lần được xử lý là hòa (chưa tách luật chiếu liên tục / đuổi liên tục) và chưa có sách khai cuộc hay tàn cuộc.
 
 \section{Kết luận}
-Chúng tôi đã cài đặt và đánh giá Minimax cắt tỉa Alpha-Beta cùng MCTS-UCT trên Tic-Tac-Toe $3\times 3$ và $15\times 15$. Alpha-Beta cắt giảm $71{,}8\%$ số nút trên $3\times 3$ (độ sâu $4$) và $88{,}0\%$ trên $15\times 15$ (độ sâu $3$). Trên bàn $3\times 3$, MCTS-UCT đạt $0$ ván thua trước cả đối thủ ngẫu nhiên ($\ge 500$ vòng lặp) lẫn Alpha-Beta tối ưu độ sâu $9$ ($\ge 1000$ vòng lặp). Trên bàn $15\times 15$, $c = 0{,}5$ hội tụ nhanh nhất ở ngân sách thấp ($100\%$ ở $200$ vòng lặp), trong khi $c \in \{1{,}0;\ 1{,}4\}$ đạt $100\%$ ($50/50$) ở $500$ vòng lặp. Cuối cùng, rollout heuristic một bước giúp tăng tỷ lệ thắng $+6{,}0\%$ trên $3\times 3$ và $+16{,}0\%$ trên $15\times 15$, minh họa trực giác cốt lõi đằng sau mạng giá trị và mạng chính sách trong AI trò chơi hiện đại.
+Chúng tôi đã cài đặt và đánh giá Minimax cắt tỉa Alpha-Beta cùng MCTS-UCT trên Tic-Tac-Toe $3\times 3$, Gomoku $15\times 15$ và Cờ Tướng $10\times 9$. Alpha-Beta cắt giảm $71{,}8\%$ số nút trên $3\times 3$ (độ sâu $4$), $88{,}0\%$ trên $15\times 15$ (độ sâu $3$) và $81{,}8\%$ trên Cờ Tướng (độ sâu $3$; $92{,}4\%$ khi kết hợp TT, Quiescence và Move Ordering). Trên bàn $3\times 3$, MCTS-UCT đạt $0$ ván thua trước cả đối thủ ngẫu nhiên ($\ge 500$ vòng lặp) lẫn Alpha-Beta tối ưu độ sâu $9$ ($\ge 1000$ vòng lặp). Trên bàn $15\times 15$, rollout heuristic tăng tỷ lệ thắng $+16{,}0\%$ và Progressive Bias đạt $98{,}0\%$ ở $150$ vòng lặp. Trên Cờ Tướng, chuẩn hóa phần thưởng và phá hòa $(N, W)$ giúp MCTS thắng $90$--$100\%$ trước đối thủ ngẫu nhiên, trong khi Negamax-TT+QS vẫn vượt trội trong đối đầu chiến thuật trực tiếp.
 
 \begin{thebibliography}{00}
 \bibitem{auer2002} P. Auer, N. Cesa-Bianchi, and P. Fischer, ``Finite-time analysis of the multiarmed bandit problem,'' \emph{Machine Learning}, vol. 47, no. 2--3, pp. 235--256, 2002.

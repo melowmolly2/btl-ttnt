@@ -39,8 +39,11 @@ class MCTSNode:
     def _get_heuristic(self) -> float:
         """Điểm heuristic chuẩn hóa về [0, 1] từ góc nhìn self.player (lazy-cached)."""
         if self._heuristic is None:
-            raw = evaluate(self.board, self.player)
-            self._heuristic = 0.5 + 0.5 * math.tanh(raw / 5000.0)
+            if hasattr(self.board, "evaluate_heuristic"):
+                self._heuristic = self.board.evaluate_heuristic(self.player)
+            else:
+                raw = evaluate(self.board, self.player)
+                self._heuristic = 0.5 + 0.5 * math.tanh(raw / 5000.0)
         return self._heuristic
 
     # ------------------------------------------------------------------
@@ -94,7 +97,7 @@ class MCTSNode:
 
     def most_visited_child(self) -> "MCTSNode":
         """Trả về con được thăm nhiều nhất (dùng khi chọn nước đi thực tế)."""
-        return max(self.children, key=lambda ch: ch.N)
+        return max(self.children, key=lambda ch: (ch.N, ch.W))
 
     # ------------------------------------------------------------------
     # Expand

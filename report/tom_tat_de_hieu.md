@@ -334,3 +334,26 @@ Năm 2006, Kocsis & Szepesvári áp dụng UCB1 vào từng tầng của cây tr
   → Không, vì số hạng `H / (N + 1)` tiến về `0` khi `N → ∞`, nên về dài hạn nó quay về đúng UCT chuẩn.
 - **Hỏi: Tại sao chạy thực nghiệm dùng `ProcessPoolExecutor` mà không dùng `ThreadPoolExecutor`?**
   → Vì Python có GIL (Global Interpreter Lock), đa luồng không chạy song song thật trên nhiều nhân CPU cho tác vụ tính toán nặng như MCTS; phải dùng đa tiến trình (`ProcessPoolExecutor`).
+
+---
+
+## 9. Phần Bonus: Mở rộng sang Cờ Tướng (Xiangqi 10×9)
+
+### Tại sao Cờ Tướng khó hơn Tic-Tac-Toe?
+- Bàn cờ `10×9` (90 ô), mỗi bên 16 quân thuộc 7 loại (`K, A, B, N, R, C, P`) với luật riêng: cản chân Mã, cản mắt Tượng & không qua sông, Pháo nhảy ngòi, cấm hai Tướng đối mặt, lặp thế 3 lần = hòa.
+- Hệ số phân nhánh khai cuộc đã kiểm chứng qua `perft`: `44` (depth 1) → `1.920` (depth 2) → `79.666` (depth 3) → `3.290.240` (depth 4).
+
+### Tích hợp & Cải tiến kỹ thuật
+1. **Engine AI chuyên biệt (`src/xiangqi/engine.py`)**: Negamax + Alpha-Beta + Iterative Deepening + Zobrist Transposition Table (64-bit) + Quiescence Search (chỉ duyệt tiếp nước ăn quân để tránh hiệu ứng chân trời) + Move Ordering (TT → MVV-LVA → Killer → History) + Check Extension.
+2. **Adapter `XiangqiBoard` (`src/xiangqi/board.py`)**: Bọc engine theo đúng API của `Board` để `MinimaxAgent`, `AlphaBetaAgent`, `MCTSAgent` chạy trực tiếp trên Cờ Tướng.
+3. **Sửa 2 lỗi quan trọng giúp MCTS hoạt động trên Cờ Tướng**:
+   - **Tie-break `(ch.N, ch.W)`**: Với `b = 44` và `50–200` iterations, nhiều nước có cùng `N`; phá hòa theo `W` giúp không bỏ sót nước chiếu bí.
+   - **Giới hạn điểm rollout trong `[0.05, 0.95]`**: Dùng `0.5 + 0.45 * tanh(diff / 1000)` để chiếu bí (`1.0`) luôn cao hơn giữ lợi thế quân lực, tránh MCTS câu giờ tới hòa.
+
+### Kết quả thực nghiệm Cờ Tướng
+- **Số nút duyệt (depth 3, khai cuộc)**: Minimax `81.630` → Alpha-Beta `14.880` (**-81,8%**) → Engine AI `6.221` (**-92,4%**, dù đã tính cả Iterative Deepening `d=1..3` và Quiescence Search).
+- **MCTS vs Random (`max_plies = 200`)**: Đạt **90,0%–100,0%** tỷ lệ thắng across `c ∈ {0.5, 1.0, 1.4, 2.0}` và `iters ∈ {50, 100, 200}` (`c = 1.4` thắng **100% (30/30)** ở cả 3 mức).
+- **Đối đầu trực tiếp (20 ván đổi lượt)**:
+  - `Engine AI (d=3)` vs `Alpha-Beta (d=2)`: **100,0% (20–0)** trong `48,3 ms/nước`.
+  - `MCTS (Heur+PB, 100 iters)` vs `Alpha-Beta (d=2)`: **0,0% (0–20)**, và vs `MCTS (Rand, 100 iters)`: **30,0% (6–1–13)**.
+  - *Bài học rút ra*: Với `b = 44`, 100 iterations (~2,3 lượt thăm/nhánh gốc) chưa đủ nhìn ra đòn phối hợp 2 nước, và heuristic đẩy quân lên cao dễ lao vào bẫy chiến thuật trước Alpha-Beta — lý giải vì sao Cờ Vua/Cờ Tướng đòi hỏi tìm kiếm sâu có Quiescence hoặc mạng neural policy/value như AlphaZero.

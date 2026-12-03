@@ -1,0 +1,527 @@
+\documentclass[aspectratio=169, 10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
+\usetheme{Madrid}
+\usecolortheme{whale}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+
+% Bảng màu UET học thuật gọn gàng
+\definecolor{UETBlue}{HTML}{0F3D75}
+\definecolor{UETLight}{HTML}{EBF2FA}
+\definecolor{UETAccent}{HTML}{D9531E}
+\definecolor{UETGreen}{HTML}{1E7E5A}
+\definecolor{UETDark}{HTML}{1E2430}
+
+\setbeamercolor{palette primary}{bg=UETBlue,fg=white}
+\setbeamercolor{palette secondary}{bg=UETBlue!85!black,fg=white}
+\setbeamercolor{palette tertiary}{bg=UETBlue!70!black,fg=white}
+\setbeamercolor{structure}{fg=UETBlue}
+\setbeamercolor{titlelike}{bg=UETBlue,fg=white}
+\setbeamercolor{block title}{bg=UETBlue,fg=white}
+\setbeamercolor{block body}{bg=UETLight,fg=black}
+\setbeamercolor{block title example}{bg=UETGreen,fg=white}
+\setbeamercolor{block body example}{bg=UETGreen!8!white,fg=black}
+\setbeamercolor{block title alerted}{bg=UETAccent,fg=white}
+\setbeamercolor{block body alerted}{bg=UETAccent!8!white,fg=black}
+
+\title[Minimax-AB \& MCTS-UCT]{Phân tích So sánh Minimax cắt tỉa Alpha-Beta và MCTS-UCT cho Tic-Tac-Toe, Gomoku và Cờ Tướng}
+\subtitle{Bài tập lớn học phần Trí Tuệ Nhân Tạo}
+\author[Minh \& Bảo (UET-VNU)]{Phạm Thiên Minh \quad\textbullet\quad Lục Gia Bảo}
+\institute[UET-VNU]{Trường Đại học Công nghệ --- Đại học Quốc gia Hà Nội (UET-VNU)\\[2pt]
+\scriptsize\textit{Ghi chú: Thành viên Nguyễn Khắc Trọng đang nghỉ học tạm thời nên không tham gia dự án.}}
+\date{Tháng 12, 2026}
+
+\begin{document}
+
+% -------------------------------------------------------------------------
+% Slide 1: Trang bìa
+% -------------------------------------------------------------------------
+\begin{frame}[plain]
+    \titlepage
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slide 2: Nội dung trình bày
+% -------------------------------------------------------------------------
+\begin{frame}{Nội dung trình bày}
+    \begin{columns}[T]
+        \column{0.58\textwidth}
+        \begin{enumerate}\setlength{\itemsep}{8pt}
+            \item \textbf{Phát biểu bài toán \& Câu hỏi nghiên cứu (RQ1--RQ7)}
+            \item \textbf{Phương pháp tìm kiếm:}
+                  Minimax + Alpha-Beta, hàm lượng giá, MCTS-UCT \& cơ sở toán học
+            \item \textbf{Các mở rộng Bonus:}
+                  Rollout Heuristic, Biến thể UCT \& Progressive Bias, tích hợp Cờ Tướng $10\times 9$
+            \item \textbf{Kết quả thực nghiệm \& Thảo luận:}
+                  Số nút, tính chất không thua, độ nhạy $c$, đối đầu Cờ Tướng
+            \item \textbf{Kiến trúc hệ thống, Demo trực tiếp \& Kết luận}
+        \end{enumerate}
+
+        \column{0.38\textwidth}
+        \begin{block}{Sản phẩm bàn giao}
+            \begin{itemize}\setlength{\itemsep}{5pt}
+                \item Báo cáo IEEE (Anh \& Việt)
+                \item Mã nguồn Python chuẩn hóa (\texttt{src/}, \texttt{tests/})
+                \item Giao diện Tkinter (\texttt{ui.py}) \& CLI (\texttt{main.py})
+                \item Bộ thực nghiệm song song đa tiến trình
+            \end{itemize}
+        \end{block}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slide 3: Phát biểu bài toán & Câu hỏi nghiên cứu
+% -------------------------------------------------------------------------
+\begin{frame}{Phát biểu bài toán \& Câu hỏi nghiên cứu (RQ1--RQ7)}
+    \begin{table}
+        \centering
+        \scriptsize
+        \begin{tabular}{@{}lccc@{}}
+            \toprule
+            \textbf{Đặc trưng} & \textbf{Tic-Tac-Toe $3\times 3$} & \textbf{Gomoku $15\times 15$} & \textbf{Cờ Tướng $10\times 9$ (Bonus)} \\
+            \midrule
+            Không gian trạng thái & $\le 9!$ (rất nhỏ) & $225$ ô, bùng nổ tổ hợp & $90$ ô, $7$ loại quân/bên \\
+            Hệ số phân nhánh $b$ & $\le 9$ & $\sim 20$--$40$ (lọc bán kính $2$) & $44$ (khai cuộc, \texttt{perft}) \\
+            Điều kiện thắng & $3$ quân thẳng hàng & $5$ quân thẳng hàng & Chiếu bí / hết nước đi \\
+            Vai trò nghiên cứu & Kiểm chứng lý thuyết & Thử thách thực tế & Đánh giá mở rộng cờ chiến thuật \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+
+    \vspace{4pt}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \begin{block}{Câu hỏi nghiên cứu chính (RQ1--RQ5)}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item \textbf{RQ1:} Alpha-Beta giảm bao nhiêu \% số nút duyệt?
+                \item \textbf{RQ2:} Hằng số $c \in \{0{,}5; 1{,}0; 1{,}4; 2{,}0\}$ ảnh hưởng gì?
+                \item \textbf{RQ3:} MCTS không thua trên $3\times 3$ từ ngưỡng nào?
+                \item \textbf{RQ4:} Rollout heuristic cải thiện bao nhiêu so với ngẫu nhiên?
+                \item \textbf{RQ5:} Vì sao chọn nước cuối theo $N$ thay vì $W/N$?
+            \end{itemize}
+        \end{block}
+
+        \column{0.48\textwidth}
+        \begin{exampleblock}{Câu hỏi mở rộng Bonus (RQ6--RQ7)}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item \textbf{RQ6:} Bỏ $\sqrt{\cdot}$, $\ln$ trong UCT \& bổ sung Progressive Bias tác động thế nào?
+                \item \textbf{RQ7:} Minimax, Alpha-Beta (kèm TT, Quiescence, Move Ordering) và MCTS thể hiện ra sao trên Cờ Tướng $10\times 9$?
+            \end{itemize}
+        \end{exampleblock}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slide 4: Phương pháp 1: Minimax & Alpha-Beta Pruning
+% -------------------------------------------------------------------------
+\begin{frame}{Phương pháp 1: Minimax \& Cắt tỉa Alpha-Beta}
+    \begin{columns}[T]
+        \column{0.52\textwidth}
+        \begin{block}{Đệ quy Minimax \& Cận cắt tỉa}
+            \scriptsize
+            \[
+                V(s, d) = \begin{cases}
+                    \text{eval}(s, \text{me}), & \text{terminal}(s) \lor d = 0 \\
+                    \max_{a} V(T(s,a), d-1), & \text{lượt MAX} \\
+                    \min_{a} V(T(s,a), d-1), & \text{lượt MIN}
+                \end{cases}
+            \]
+            \begin{itemize}\setlength{\itemsep}{3pt}
+                \item $\alpha$: điểm tốt nhất đảm bảo cho \textbf{MAX} ($-\infty$).
+                \item $\beta$: điểm thấp nhất ép được cho \textbf{MIN} ($+\infty$).
+                \item Ngừng duyệt nhánh ngay khi \textbf{$\alpha \ge \beta$}.
+                \item Độ phức tạp giảm từ $\mathcal{O}(b^d)$ xuống $\mathcal{O}(b^{d/2})$ (cùng thời gian nhìn sâu gấp đôi).
+            \end{itemize}
+        \end{block}
+
+        \column{0.44\textwidth}
+        \begin{alertblock}{Giảm không gian tìm kiếm $15\times 15$}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{4pt}
+                \item Bàn trống: đánh ngay tâm $(7, 7)$.
+                \item Đã có quân: chỉ xét ô trống trong khoảng cách Chebyshev $\text{radius} = 2$ ($5\times 5$ quanh quân đã đặt).
+                \item \textbf{Vì sao bán kính 2?} Bán kính 1 bỏ sót nước đe dọa cách ô kiểu \texttt{\_ O \_ O \_}; bán kính 2 giữ đủ bẫy chiến thuật mà giảm $b$ từ $\sim 200$ xuống $\sim 20$--$40$.
+            \end{itemize}
+        \end{alertblock}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slide 5: Hàm lượng giá Heuristic (Gomoku 15x15)
+% -------------------------------------------------------------------------
+\begin{frame}{Hàm lượng giá Heuristic trên Gomoku $15\times 15$}
+    \begin{columns}[T]
+        \column{0.52\textwidth}
+        \begin{table}
+            \centering
+            \scriptsize
+            \begin{tabular}{@{}ccrl@{}}
+                \toprule
+                \textbf{Độ dài} & \textbf{Đầu mở} & \textbf{Điểm} & \textbf{Ý nghĩa chiến thuật} \\
+                \midrule
+                5 & 1 / 2 & 100.000 & Chuỗi thắng \\
+                4 & 2 & 50.000 & Nước đôi chắc thắng \\
+                4 & 1 & 5.000 & Đe dọa trực tiếp (chặn được) \\
+                3 & 2 & 2.000 & Chuỗi 3 mở mạnh ($10\times$ mở 1 đầu) \\
+                3 & 1 & 200 & Chuỗi 3 kín 1 đầu \\
+                2 & 2 / 1 & 100 / 10 & Chuỗi 2 phát triển \\
+                1 & 2 / 1 & 5 / 1 & Ưu tiên vị trí nhỏ \\
+                \bottomrule
+            \end{tabular}
+        \end{table}
+
+        \column{0.44\textwidth}
+        \begin{block}{3 nguyên tắc thiết kế \texttt{evaluate()}}
+            \begin{enumerate}\setlength{\itemsep}{5pt}
+                \item \textbf{Phi tuyến theo cấp số nhân:} Chuỗi 4 áp đảo hoàn toàn tổng nhiều chuỗi 2 rời rạc.
+                \item \textbf{Mở 2 đầu $\mathbf{10\times}$ mở 1 đầu:} Chuỗi 4 mở 2 đầu (\texttt{\_ X X X X \_}) đối thủ không thể bịt cả 2 phía trong 1 lượt.
+                \item \textbf{Loại chuỗi chết:} Nếu $L + \text{space\_left} + \text{space\_right} < \text{win\_len}$ thì trả $0$ điểm ngay.
+            \end{enumerate}
+            \vspace{2pt}
+            \centering $\text{Score} = \text{total}(\text{me}) - \text{total}(\text{opp})$
+        \end{block}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slide 6: Phương pháp 2: MCTS-UCT (4 pha)
+% -------------------------------------------------------------------------
+\begin{frame}{Phương pháp 2: Tìm kiếm Cây Monte Carlo (MCTS + UCT)}
+    \begin{center}
+        \begin{tikzpicture}[
+            node distance=0.55cm,
+            box/.style={rectangle, rounded corners=4pt, draw=UETBlue, thick, fill=UETLight,
+                        text width=2.8cm, align=center, minimum height=1.55cm, font=\scriptsize},
+            arr/.style={-{Stealth[length=2.5mm]}, thick, UETBlue}
+        ]
+            \node[box] (s1) {\textbf{1. Selection}\\[3pt]Từ gốc đi xuống theo \texttt{UCT} cao nhất tới nút lá chưa mở rộng hết.};
+            \node[box, right=of s1] (s2) {\textbf{2. Expansion}\\[3pt]Chọn 1 nước hợp lệ chưa thử để tạo nút con mới.};
+            \node[box, right=of s2] (s3) {\textbf{3. Simulation}\\[3pt]Rollout tới khi thắng/hòa/thua hoặc chạm ngưỡng bước ($r \in \{0, 0{,}5, 1\}$).};
+            \node[box, right=of s3] (s4) {\textbf{4. Backpropagation}\\[3pt]Cộng ngược $N \leftarrow N+1$, $W \leftarrow W+r$, đảo $r \leftarrow 1-r$ mỗi tầng.};
+            \draw[arr] (s1) -- (s2);
+            \draw[arr] (s2) -- (s3);
+            \draw[arr] (s3) -- (s4);
+        \end{tikzpicture}
+    \end{center}
+
+    \vspace{4pt}
+    \begin{columns}[T]
+        \column{0.54\textwidth}
+        \begin{block}{Công thức lựa chọn UCT}
+            \[
+                \text{UCT}_i = \underbrace{\frac{W_i}{N_i}}_{\text{Khai thác (Exploitation)}} + \; c \underbrace{\sqrt{\frac{\ln N_{\mathrm{parent}}}{N_i}}}_{\text{Khám phá (Exploration)}}
+            \]
+        \end{block}
+
+        \column{0.42\textwidth}
+        \begin{exampleblock}{Quy ước cài đặt quan trọng}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{3pt}
+                \item Nút chưa thử ($N_i = 0$) nhận $+\infty$.
+                \item Phần thưởng chuẩn hóa trong $[0, 1]$ để $\frac{W_i}{N_i}$ là tỷ lệ thắng kỳ vọng.
+                \item Đảo $r \leftarrow 1 - r$ khi leo cây vì nút cha và con là hai đối thủ.
+            \end{itemize}
+        \end{exampleblock}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slide 7: Cơ sở toán học UCT & Chọn nước theo N
+% -------------------------------------------------------------------------
+\begin{frame}{Cơ sở Toán học UCT \& Chọn nước theo $N$ (RQ5)}
+    \begin{columns}[T]
+        \column{0.52\textwidth}
+        \begin{block}{Từ Multi-Armed Bandit \& Bất đẳng thức Hoeffding}
+            \scriptsize
+            Mỗi nút trong là bài toán MAB với $K$ tay kéo có kỳ vọng $\mu_i \in [0, 1]$. Với $N_i$ mẫu độc lập, bất đẳng thức Hoeffding cho:
+            \[
+                P(\mu_i - \bar{X}_i \ge \epsilon) \le e^{-2 N_i \epsilon^2}
+            \]
+            Đặt xác suất đuôi $e^{-2N_i\epsilon^2} = N_{\mathrm{parent}}^{-4}$ (bảo đảm chuỗi sai số $\sum t^2 t^{-4} = \pi^2/6 < \infty$ hội tụ):
+            \[
+                \epsilon = \sqrt{\frac{2 \ln N_{\mathrm{parent}}}{N_i}} \;\Rightarrow\; R(N) \le \sum_{\Delta_i > 0} \frac{8 \ln N}{\Delta_i} + \mathcal{O}(1)
+            \]
+            Đạt cận dưới logarit Lai--Robbins; Kocsis \& Szepesvári (2006) mở rộng lên cây trò chơi (UCT).
+        \end{block}
+
+        \column{0.44\textwidth}
+        \begin{alertblock}{Vì sao chọn nước cuối theo $N$ thay vì $W/N$?}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{4pt}
+                \item Một nhánh mới thử $1$--$2$ lần và thắng may mắn sẽ có $W/N = 1{,}0$ (\textbf{phương sai lấy mẫu cao}).
+                \item Vì UCT dồn lượt thăm tiệm cận về nhánh tốt nhất, nút có \textbf{$N$ lớn nhất} vừa có khoảng tin cậy hẹp nhất vừa ít nhiễu nhất.
+                \item Trên Cờ Tướng ($b=44$), khi có hòa cùng $N$, chúng tôi phá hòa theo cặp \textbf{$(N, W)$} để không bỏ sót nước chiếu bí.
+            \end{itemize}
+        \end{alertblock}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slide 8: Cải tiến MCTS (Bonus): Rollout Heuristic & Progressive Bias
+% -------------------------------------------------------------------------
+\begin{frame}{Cải tiến MCTS (Bonus): Rollout Heuristic \& Progressive Bias}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \begin{block}{1. Rollout Heuristic (Tic-Tac-Toe)}
+            \scriptsize
+            Giới hạn \texttt{MAX\_ROLLOUT\_STEPS = 30}, thay vì đi ngẫu nhiên hoàn toàn:
+            \begin{enumerate}\setlength{\itemsep}{3pt}
+                \item Có nước thắng ngay $\rightarrow$ đánh luôn.
+                \item Đối thủ có nước thắng ngay $\rightarrow$ chặn ngay.
+                \item Ngược lại $\rightarrow$ chọn ngẫu nhiên.
+            \end{enumerate}
+            \vspace{2pt}
+            \textit{Ý nghĩa:} Bộ lọc 1 bước tại chỗ (không clone bảng) giảm mạnh nhiễu mô phỏng — tiền thân trực giác của Policy/Value Network trong AlphaGo.
+        \end{block}
+
+        \column{0.48\textwidth}
+        \begin{exampleblock}{2. Biến thể UCT \& Progressive Bias (RQ6)}
+            \scriptsize
+            Khảo sát vai trò $\sqrt{\cdot}$ và $\ln$: \texttt{no\_sqrt}, \texttt{no\_ln}, \texttt{linear}, và đề xuất \textbf{Progressive Bias}:
+            \[
+                \text{UCT}_{\mathrm{PB}}(i) = \frac{W_i}{N_i} + c\sqrt{\frac{\ln N_{\mathrm{parent}}}{N_i}} + \frac{H_i}{N_i + 1}
+            \]
+            với $H_i = \frac{1}{2}\bigl(1 + \tanh(\text{eval}(s_i, p_i)/\sigma)\bigr) \in (0, 1)$. Khi $N_i \to \infty$, $\frac{H_i}{N_i+1} \to 0$, \textbf{bảo toàn tính tối ưu tiệm cận} của UCT nhưng dẫn đường rất nhanh ở ngân sách thấp.
+        \end{exampleblock}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slide 9: Mở rộng (Bonus): Tích hợp Cờ Tướng 10x9
+% -------------------------------------------------------------------------
+\begin{frame}{Mở rộng (Bonus): Tích hợp Cờ Tướng $10\times 9$ (\texttt{src/xiangqi/})}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \begin{block}{Bộ máy luật \& Engine AI chuyên biệt}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{3pt}
+                \item Đầy đủ luật Cờ Tướng (cản Mã, cản Tượng, Pháo nhảy ngòi, cấm 2 Tướng đối mặt, lặp thế 3 lần hòa).
+                \item Khớp chuẩn \texttt{perft}: \textbf{44 / 1.920 / 79.666 / 3.290.240} nước ở độ sâu 1--4.
+                \item \textbf{Engine AI:} Negamax + Alpha-Beta + Iterative Deepening + Bảng băm Zobrist 64-bit ($400k$ mục) + Quiescence Search + Move Ordering (TT $\rightarrow$ MVV-LVA $\rightarrow$ Killer $\rightarrow$ History) + Check Extension.
+            \end{itemize}
+        \end{block}
+
+        \column{0.48\textwidth}
+        \begin{exampleblock}{Tích hợp \texttt{XiangqiBoard} \& MCTS Cờ Tướng}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{3pt}
+                \item Lớp adapter \texttt{XiangqiBoard} giúp \texttt{MinimaxAgent}, \texttt{AlphaBetaAgent} và \texttt{MCTSAgent} chạy chung nguyên vẹn.
+                \item Sửa \texttt{MCTSNode.\_get\_heuristic()} gọi hook \texttt{evaluate\_heuristic()} tương thích Progressive Bias.
+                \item \textbf{Cải tiến Rollout Cờ Tướng:} Giới hạn \texttt{max\_steps=12}, ưu tiên ăn quân không lỗ chất + chọn tốt nhất trong $k=3$ nước yên tĩnh; nén điểm vào $[0{,}05;\ 0{,}95]$ để luôn giữ phần thưởng vượt trội cho chiếu bí ($1{,}0$).
+            \end{itemize}
+        \end{exampleblock}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slide 10: Kết quả 1 — Cắt tỉa Alpha-Beta (Số nút)
+% -------------------------------------------------------------------------
+\begin{frame}{Kết quả 1: Hiệu quả Cắt tỉa Alpha-Beta trên 3 bài toán (RQ1 \& RQ7)}
+    \begin{columns}[T]
+        \column{0.46\textwidth}
+        \begin{table}
+            \centering
+            \scriptsize
+            \setlength{\tabcolsep}{3pt}
+            \begin{tabular}{@{}lcrrr@{}}
+                \toprule
+                \textbf{Bài toán} & \textbf{Depth} & \textbf{Minimax} & \textbf{Alpha-Beta} & \textbf{Giảm} \\
+                \midrule
+                $3\times 3$ & 3 & 259 & 132 & 49,0\% \\
+                $3\times 3$ & 4 & 979 & 276 & \textbf{71,8\%} \\
+                \midrule
+                $15\times 15$ & 2 & 1.634 & 410 & 74,9\% \\
+                $15\times 15$ & 3 & 85.290 & 10.257 & \textbf{88,0\%} \\
+                \midrule
+                Cờ Tướng & 2 & 1.964 & 1.184 & 39,7\% \\
+                Cờ Tướng & 3 & 81.630 & 14.880 & \textbf{81,8\%} \\
+                \rowcolor{UETLight}
+                \textbf{Engine AI} & \textbf{3} & 81.630 & \textbf{6.221}* & \textbf{92,4\%} \\
+                \bottomrule
+            \end{tabular}
+        \end{table}
+        \scriptsize\textit{*Engine AI (6.221 nút) đã bao gồm Iterative Deepening 1..3 và Quiescence Search nhờ TT + sắp xếp nước đi.}
+
+        \column{0.52\textwidth}
+        \centering
+        \includegraphics[width=0.95\linewidth, height=0.36\textheight, keepaspectratio]{../assets/figures/nodes_minimax_vs_ab_15x15.png}\\[4pt]
+        \includegraphics[width=0.95\linewidth, height=0.36\textheight, keepaspectratio]{../assets/figures/nodes_minimax_vs_ab_xiangqi.png}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slide 11: Kết quả 2 — Không thua trên 3x3 & Khảo sát c
+% -------------------------------------------------------------------------
+\begin{frame}{Kết quả 2: Không thua trên $3\times 3$ \& Ảnh hưởng của $c$ (RQ2 \& RQ3)}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \begin{block}{Kiểm chứng không thua trên $3\times 3$ (50 ván/cấu hình)}
+            \scriptsize
+            Đấu với \textbf{Alpha-Beta tối ưu (depth 9)} và \textbf{Random}:
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item $100$ iters: còn thua $11/50$ ($c=1{,}0$) và $9/50$ ($c=1{,}414$).
+                \item $500$ iters: còn thua $2/50$ trước AB(d=9); \textbf{0 thua} trước Random.
+                \item \textbf{$\ge 1000$ iters: 0/50 ván thua} ($50$ hòa trước AB, $40$--$44$ thắng trước Random).
+            \end{itemize}
+        \end{block}
+        \begin{exampleblock}{Khảo sát hằng số $c$ trên $15\times 15$ (50 ván)}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item Ngân sách thấp ($200$ iters): \textbf{$c=0{,}5$ đạt 100\%} (khai thác nhanh; $c=1{,}4$ chỉ $58\%$).
+                \item Đủ ngân sách ($500$ iters): \textbf{$c=1{,}0$ và $1{,}4$ đạt 100\% (50/50)}.
+            \end{itemize}
+        \end{exampleblock}
+
+        \column{0.50\textwidth}
+        \centering
+        \includegraphics[width=0.98\linewidth, height=0.68\textheight, keepaspectratio]{../assets/figures/winrate_vs_iterations_15x15.png}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slide 12: Kết quả 3 — Rollout Heuristic & Progressive Bias
+% -------------------------------------------------------------------------
+\begin{frame}{Kết quả 3: Rollout Heuristic \& Biến thể UCT (RQ4 \& RQ6)}
+    \begin{columns}[T]
+        \column{0.46\textwidth}
+        \begin{block}{So sánh Rollout ($c = \sqrt{2}$)}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item $3\times 3$ ($500$ iters): $84{,}0\% \rightarrow \mathbf{90{,}0\%}$ (\textbf{+6,0\%}).
+                \item $15\times 15$ ($200$ iters): $76{,}0\% \rightarrow \mathbf{92{,}0\%}$ (\textbf{+16,0\%}), thời gian chỉ tăng $1{,}52\times$ ($3{,}65 \rightarrow 5{,}55$s).
+            \end{itemize}
+        \end{block}
+        \begin{table}
+            \centering
+            \scriptsize
+            \setlength{\tabcolsep}{2.5pt}
+            \begin{tabular}{@{}lcc@{}}
+                \toprule
+                \textbf{Biến thể UCT} & \textbf{$3\times 3$ vs AB (Không thua)} & \textbf{$15\times 15$ (150 iters)} \\
+                \midrule
+                Standard UCT & \textbf{96,0\%} & 52,0\% (2,71s) \\
+                No-sqrt & 95,0\% & 44,0\% (2,63s) \\
+                No-ln & 76,0\% & 34,0\% (3,04s) \\
+                Linear & 65,0\% & 34,0\% (3,07s) \\
+                \rowcolor{UETLight}
+                \textbf{Prog.\ Bias} & 95,0\% & \textbf{98,0\% (2,39s)} \\
+                \bottomrule
+            \end{tabular}
+        \end{table}
+
+        \column{0.52\textwidth}
+        \centering
+        \includegraphics[width=0.98\linewidth, height=0.66\textheight, keepaspectratio]{../assets/figures/uct_variants_comparison.png}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slide 13: Kết quả 4 — Thực nghiệm Cờ Tướng 10x9
+% -------------------------------------------------------------------------
+\begin{frame}{Kết quả 4: Thực nghiệm Cờ Tướng $10\times 9$ (RQ7)}
+    \begin{columns}[T]
+        \column{0.52\textwidth}
+        \centering
+        \includegraphics[width=0.98\linewidth, height=0.62\textheight, keepaspectratio]{../assets/figures/xiangqi_mcts_comparison.png}\\[3pt]
+        \scriptsize MCTS thắng \textbf{90--100\%} trước Random ($c=1{,}4$ đạt \textbf{100\%} ở 50/100/200 iters).
+
+        \column{0.46\textwidth}
+        \begin{table}
+            \centering
+            \scriptsize
+            \setlength{\tabcolsep}{2.5pt}
+            \begin{tabular}{@{}lrrr@{}}
+                \toprule
+                \textbf{Đối đầu (20 ván)} & \textbf{T/H/B} & \textbf{Thắng} & \textbf{ms/mv} \\
+                \midrule
+                MCTS(Heur+PB) vs MCTS(Rand) & 6/1/13 & 30,0\% & 76,4 \\
+                MCTS(Heur+PB) vs AB(d=2) & 0/0/20 & \textbf{0,0\%} & 81,0 \\
+                \rowcolor{UETLight}
+                \textbf{Engine AI(d=3) vs AB(d=2)} & \textbf{20/0/0} & \textbf{100,0\%} & \textbf{48,3} \\
+                \bottomrule
+            \end{tabular}
+        \end{table}
+        \begin{alertblock}{Nhận xét then chốt}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{2pt}
+                \item \textbf{Engine AI (d=3)} áp đảo tuyệt đối ($20$--$0$, $48{,}3$~ms/nước) nhờ TT + Quiescence + Move Ordering.
+                \item Với $b=44$, MCTS $100$ iters ($\approx 2{,}3$ lượt/nhánh) chưa thấy đòn chiến thuật 2 bước $\rightarrow$ thua \texttt{AB(d=2)}, khẳng định vì sao cờ chiến thuật cần tìm sâu hoặc mạng neural AlphaZero.
+            \end{itemize}
+        \end{alertblock}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slide 14: Kiến trúc hệ thống & Demo trực tiếp
+% -------------------------------------------------------------------------
+\begin{frame}{Kiến trúc Hệ thống \& Kịch bản Demo (\texttt{ui.py})}
+    \begin{columns}[T]
+        \column{0.50\textwidth}
+        \begin{block}{Cấu trúc mã nguồn hợp nhất}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{3pt}
+                \item \texttt{src/game/}: Bàn cờ \& vòng lặp Tic-Tac-Toe / Gomoku.
+                \item \texttt{src/xiangqi/}: Engine chuẩn \texttt{perft}, \texttt{XiangqiBoard}, Rollout.
+                \item \texttt{src/minimax/} \& \texttt{src/mcts/}: Thuật toán dùng chung cho cả 2 game.
+                \item \texttt{tests/}: \texttt{test\_ttt.py} ($6/6$) \& \texttt{test\_xiangqi.py} ($14/14$ pass).
+                \item \texttt{experiments/}: Chạy song song \texttt{ProcessPoolExecutor}.
+            \end{itemize}
+        \end{block}
+
+        \column{0.46\textwidth}
+        \begin{exampleblock}{Demo giao diện Tkinter (\texttt{python ui.py})}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{3pt}
+                \item Chọn chế độ \textbf{Tic-Tac-Toe} hoặc \textbf{Cờ Tướng} trên một màn hình \texttt{SetupScreen} duy nhất.
+                \item Đấu \textbf{Human vs AI} hoặc \textbf{AI vs AI} (chọn độ sâu, số iters, $c$, Heuristic, 5 biến thể UCT, Engine AI Dễ/Vừa/Khó).
+                \item Hiển thị trực tiếp \textbf{Nodes} và bảng \textbf{Top-3 $N, W/N$} tại nút gốc, hỗ trợ Undo, chữ Hán/Latin, tự ghi \texttt{logs/}.
+            \end{itemize}
+        \end{exampleblock}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slide 15: Kết luận & Hướng phát triển
+% -------------------------------------------------------------------------
+\begin{frame}{Kết luận, Hạn chế \& Hướng phát triển}
+    \begin{columns}[T]
+        \column{0.52\textwidth}
+        \begin{block}{Tổng kết đóng góp chính}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{4pt}
+                \item Cài đặt và so sánh toàn diện \textbf{Minimax + Alpha-Beta} và \textbf{MCTS-UCT} trên 3 mức độ phức tạp: $3\times 3$, $15\times 15$, Cờ Tướng $10\times 9$.
+                \item Chứng minh thực nghiệm MCTS không thua trên $3\times 3$ ($\ge 1000$ iters) và vai trò thiết yếu của $\sqrt{\cdot}$, $\ln$ trong UCT.
+                \item \textbf{Progressive Bias} nâng tỷ lệ thắng $15\times 15$ từ $52{,}0\% \rightarrow \mathbf{98{,}0\%}$; \textbf{Engine AI} Cờ Tướng giảm $\mathbf{92{,}4\%}$ số nút và thắng \textbf{20--0}.
+            \end{itemize}
+        \end{block}
+
+        \column{0.44\textwidth}
+        \begin{alertblock}{Hạn chế \& Hướng mở rộng}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{4pt}
+                \item \textbf{Tree Reuse:} Chưa tái sử dụng cây MCTS qua các lượt đi.
+                \item \textbf{Rollout cutoff $15\times 15$:} Thay \texttt{0.5} bằng điểm \texttt{evaluate()} chuẩn hóa.
+                \item \textbf{Cờ Tướng nâng cao:} Bổ sung luật chiếu/đuổi liên tục, sách khai cuộc, và mạng neural Policy/Value nhẹ thay cho rollout ngẫu nhiên.
+            \end{itemize}
+        \end{alertblock}
+    \end{columns}
+
+    \vspace{8pt}
+    \centering
+    {\Large\bfseries\color{UETBlue} Cảm ơn Thầy/Cô đã lắng nghe!}\\[3pt]
+    {\small Sẵn sàng Demo trực tiếp (\texttt{python ui.py}) và trả lời câu hỏi vấn đáp.}
+\end{frame}
+
+\end{document}

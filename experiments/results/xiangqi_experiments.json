@@ -1,0 +1,213 @@
+{
+  "nodes": {
+    "minimax": {
+      "1": 44,
+      "2": 1964,
+      "3": 81630
+    },
+    "alpha_beta": {
+      "1": 44,
+      "2": 1184,
+      "3": 14880
+    },
+    "engine_ai": {
+      "1": 116,
+      "2": 1445,
+      "3": 6221
+    }
+  },
+  "mcts_c_vs_iters": {
+    "0.5": {
+      "50": {
+        "wins": 27,
+        "draws": 3,
+        "losses": 0,
+        "games": 30,
+        "winrate": 90.0,
+        "non_loss_rate": 100.0,
+        "avg_move_ms": 37.6,
+        "avg_plies": 104.7
+      },
+      "100": {
+        "wins": 30,
+        "draws": 0,
+        "losses": 0,
+        "games": 30,
+        "winrate": 100.0,
+        "non_loss_rate": 100.0,
+        "avg_move_ms": 77.0,
+        "avg_plies": 89.6
+      },
+      "200": {
+        "wins": 29,
+        "draws": 1,
+        "losses": 0,
+        "games": 30,
+        "winrate": 96.7,
+        "non_loss_rate": 100.0,
+        "avg_move_ms": 155.3,
+        "avg_plies": 74.9
+      }
+    },
+    "1.0": {
+      "50": {
+        "wins": 30,
+        "draws": 0,
+        "losses": 0,
+        "games": 30,
+        "winrate": 100.0,
+        "non_loss_rate": 100.0,
+        "avg_move_ms": 38.8,
+        "avg_plies": 87.2
+      },
+      "100": {
+        "wins": 28,
+        "draws": 1,
+        "losses": 1,
+        "games": 30,
+        "winrate": 93.3,
+        "non_loss_rate": 96.7,
+        "avg_move_ms": 74.5,
+        "avg_plies": 92.1
+      },
+      "200": {
+        "wins": 30,
+        "draws": 0,
+        "losses": 0,
+        "games": 30,
+        "winrate": 100.0,
+        "non_loss_rate": 100.0,
+        "avg_move_ms": 152.3,
+        "avg_plies": 82.0
+      }
+    },
+    "1.4": {
+      "50": {
+        "wins": 30,
+        "draws": 0,
+        "losses": 0,
+        "games": 30,
+        "winrate": 100.0,
+        "non_loss_rate": 100.0,
+        "avg_move_ms": 36.8,
+        "avg_plies": 87.6
+      },
+      "100": {
+        "wins": 30,
+        "draws": 0,
+        "losses": 0,
+        "games": 30,
+        "winrate": 100.0,
+        "non_loss_rate": 100.0,
+        "avg_move_ms": 76.6,
+        "avg_plies": 83.2
+      },
+      "200": {
+        "wins": 30,
+        "draws": 0,
+        "losses": 0,
+        "games": 30,
+        "winrate": 100.0,
+        "non_loss_rate": 100.0,
+        "avg_move_ms": 184.1,
+        "avg_plies": 76.5
+      }
+    },
+    "2.0": {
+      "50": {
+        "wins": 28,
+        "draws": 2,
+        "losses": 0,
+        "games": 30,
+        "winrate": 93.3,
+        "non_loss_rate": 100.0,
+        "avg_move_ms": 48.1,
+        "avg_plies": 95.2
+      },
+      "100": {
+        "wins": 29,
+        "draws": 1,
+        "losses": 0,
+        "games": 30,
+        "winrate": 96.7,
+        "non_loss_rate": 100.0,
+        "avg_move_ms": 85.8,
+        "avg_plies": 79.9
+      },
+      "200": {
+        "wins": 30,
+        "draws": 0,
+        "losses": 0,
+        "games": 30,
+        "winrate": 100.0,
+        "non_loss_rate": 100.0,
+        "avg_move_ms": 165.8,
+        "avg_plies": 80.4
+      }
+    }
+  },
+  "rollout_ablation": {
+    "random": {
+      "wins": 50,
+      "draws": 0,
+      "losses": 0,
+      "games": 50,
+      "winrate": 100.0,
+      "non_loss_rate": 100.0,
+      "avg_move_ms": 65.0,
+      "avg_plies": 58.5
+    },
+    "heuristic": {
+      "wins": 49,
+      "draws": 1,
+      "losses": 0,
+      "games": 50,
+      "winrate": 98.0,
+      "non_loss_rate": 100.0,
+      "avg_move_ms": 82.1,
+      "avg_plies": 86.5
+    },
+    "heuristic_pb": {
+      "wins": 50,
+      "draws": 0,
+      "losses": 0,
+      "games": 50,
+      "winrate": 100.0,
+      "non_loss_rate": 100.0,
+      "avg_move_ms": 87.6,
+      "avg_plies": 81.6
+    }
+  },
+  "head_to_head": {
+    "mcts_heur_pb_100_vs_mcts_rand_100": {
+      "wins": 6,
+      "draws": 1,
+      "losses": 13,
+      "games": 20,
+      "winrate": 30.0,
+      "non_loss_rate": 35.0,
+      "avg_move_ms": 76.4,
+      "avg_plies": 71.9
+    },
+    "mcts_pb_100_vs_ab_d2": {
+      "wins": 0,
+      "draws": 0,
+      "losses": 20,
+      "games": 20,
+      "winrate": 0.0,
+      "non_loss_rate": 0.0,
+      "avg_move_ms": 81.0,
+      "avg_plies": 73.4
+    },
+    "engine_d3_vs_ab_d2": {
+      "wins": 20,
+      "draws": 0,
+      "losses": 0,
+      "games": 20,
+      "winrate": 100.0,
+      "non_loss_rate": 100.0,
+      "avg_move_ms": 48.3,
+      "avg_plies": 46.3
+    }
+  }
+}

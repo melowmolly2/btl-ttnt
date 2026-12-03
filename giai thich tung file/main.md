@@ -1,6 +1,6 @@
 # Main — Giao diện dòng lệnh (CLI)
 
-Entry point chạy game trên terminal (`python main.py`). Cho phép chọn người chơi (Human hoặc AI), cấu hình bàn cờ và chạy benchmark nhiều ván AI vs AI.
+Entry point chạy game trên terminal (`python main.py`), hỗ trợ chọn giữa **Tic-Tac-Toe / Cờ Caro** và **Cờ Tướng (Xiangqi)**, cho phép chơi Human vs AI hoặc chạy benchmark nhiều ván AI vs AI.
 
 ---
 
@@ -8,24 +8,27 @@ Entry point chạy game trên terminal (`python main.py`). Cho phép chọn ngư
 
 | Hàm | Tham số nhập | Agent tạo ra |
 |---|---|---|
-| `make_minimax_agent()` | `depth` (mặc định 3) | `MinimaxAgent(max_depth=depth, eval_fn=evaluate)` |
-| `make_ab_agent()` | `depth` (mặc định 3) | `AlphaBetaAgent(max_depth=depth, eval_fn=evaluate)` |
-| `make_mcts_agent()` | `iterations` (1000), `c` (1.414), `heuristic` (y/N), `uct_variant` (`standard`) | `MCTSAgent` với rollout và biến thể UCT đã chọn (`standard`, `no_sqrt`, `no_ln`, `linear`, `progressive_bias`) |
+| `make_minimax_agent(eval_fn, default_depth)` | `depth` (3 cho Tic-Tac-Toe, 2 cho Cờ Tướng) | `MinimaxAgent(max_depth=depth, eval_fn=eval_fn)` |
+| `make_ab_agent(eval_fn, default_depth)` | `depth` (3 cho Tic-Tac-Toe, 2 cho Cờ Tướng) | `AlphaBetaAgent(max_depth=depth, eval_fn=eval_fn)` |
+| `make_mcts_agent(xiangqi)` | `iterations`, `c`, `heuristic`, `uct_variant` | `MCTSAgent` dùng rollout tương ứng với chế độ chơi (`random_rollout`/`heuristic_rollout` hoặc `xiangqi_random_rollout`/`xiangqi_heuristic_rollout`) |
+| `make_xiangqi_engine_agent()` | `max_depth` (4), `time_limit` (2.0s) | `XiangqiEngineAgent` (Negamax + TT + Quiescence Search + Move Ordering) |
 
-Mỗi hàm trả về một closure `lambda board: agent.get_move(board)` để truyền trực tiếp vào `play_game()`.
+Mỗi hàm trả về một closure `lambda board: agent.get_move(board)` để truyền trực tiếp vào `play_game()` hoặc `play_xiangqi_game()`.
 
 ---
 
 ## Menu & Cấu hình
 
-- `pick_player(label)`: Hiện menu 4 lựa chọn (`Human`, `Minimax`, `Alpha-Beta`, `MCTS`), trả về `(agent_or_None, tên)`.
-- `ask_board()`: Nhập `size` (mặc định 15) và `win_len` (mặc định 5).
+- **Menu chính (`MAIN_MENU`)**: `1. Chơi Tic-Tac-Toe / Cờ Caro`, `2. Chơi Cờ Tướng (Xiangqi)`, `3. Thoát`.
+- `pick_player(label)`: Chọn người chơi cho Tic-Tac-Toe (`Human`, `Minimax`, `Alpha-Beta`, `MCTS`).
+- `pick_xiangqi_player(label)`: Chọn người chơi cho Cờ Tướng (`Human`, `Engine AI`, `Minimax`, `Alpha-Beta`, `MCTS`).
+- `ask_board()` / `ask_max_plies()`: Nhập cấu hình bàn cờ Tic-Tac-Toe hoặc giới hạn số nước hòa cho Cờ Tướng.
 - `ask_benchmark()`: Chỉ hỏi số ván `n` khi **cả hai bên đều là AI** (nếu có Human thì mặc định `n = 1`).
 
 ---
 
-## `run_benchmark(ai_x, ai_o, n, board_size, win_len)`
+## `run_benchmark` & `run_xiangqi_benchmark`
 
-Chạy `n` ván liên tiếp qua `play_game()`:
+Chạy `n` ván liên tiếp qua `play_game()` hoặc `play_xiangqi_game()`:
 - Nếu `n == 1`: bật `verbose=True` để in bàn cờ từng nước.
-- Nếu `n > 1`: tắt `verbose`, chỉ in kết quả từng ván và tổng kết số ván X thắng / O thắng / Hòa.
+- Nếu `n > 1`: tắt `verbose`, chỉ in kết quả từng ván và tổng kết tỷ số thắng/hòa/thua.

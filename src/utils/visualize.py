@@ -159,3 +159,59 @@ def plot_uct_variants(
     else:
         plt.close(fig)
     return fig
+
+
+def plot_xiangqi_mcts_summary(
+    c_vs_iters: dict[float, dict[int, float]],
+    ablation_rates: dict[str, float],
+    save: bool = True,
+    filename: str = "xiangqi_mcts_comparison.png",
+    show: bool = False,
+):
+    """
+    Vẽ 2 biểu đồ tổng hợp cho MCTS trên Cờ tướng:
+      - Trái: Win rate (%) vs Iterations theo các giá trị c
+      - Phải: So sánh Random Rollout, Heuristic Rollout, và Heuristic + Progressive Bias
+    """
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.6))
+
+    # Trái: Win Rate vs Iterations theo c
+    for c_val, imap in sorted(c_vs_iters.items()):
+        iters = sorted(imap.keys())
+        rates = [imap[i] for i in iters]
+        axes[0].plot(iters, rates, marker="o", label=f"c = {c_val}")
+    axes[0].set_xlabel("Iterations")
+    axes[0].set_ylabel("Win Rate (%)")
+    axes[0].set_title("Xiangqi MCTS: Win Rate vs Iterations (Heuristic Rollout)")
+    axes[0].set_ylim(0, 108)
+    axes[0].legend()
+    axes[0].grid(True, alpha=0.3)
+
+    # Phải: So sánh Rollout & Progressive Bias
+    labels_map = {
+        "random": "Random\nRollout",
+        "heuristic": "Heuristic\nRollout",
+        "heuristic_pb": "Heuristic +\nProg. Bias",
+    }
+    keys = list(ablation_rates.keys())
+    x_labels = [labels_map.get(k, k) for k in keys]
+    vals = [ablation_rates[k] for k in keys]
+    colors = ["#4c72b0", "#dd8452", "#55a868"][:len(keys)]
+    bars = axes[1].bar(x_labels, vals, color=colors)
+    axes[1].bar_label(bars, fmt="%.1f%%", padding=2, fontsize=9)
+    axes[1].set_ylim(0, 112)
+    axes[1].set_ylabel("Win Rate (%)")
+    axes[1].set_title("Xiangqi Rollout & Progressive Bias (100 iters, vs Random)")
+    axes[1].grid(True, alpha=0.3, axis="y")
+
+    plt.tight_layout()
+    if save:
+        os.makedirs(FIGURES_DIR, exist_ok=True)
+        path = os.path.join(FIGURES_DIR, filename)
+        fig.savefig(path, dpi=150)
+        print(f"Đã lưu: {path}")
+    if show:
+        plt.show()
+    else:
+        plt.close(fig)
+    return fig
