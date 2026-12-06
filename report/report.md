@@ -128,7 +128,7 @@ To empirically validate the necessity of both `√` and `ln` in UCT and improve 
 - **No-sqrt**: `W_i/N_i + c * (ln(N_p) / N_i)`
 - **No-ln**: `W_i/N_i + c * sqrt(N_p / N_i)`
 - **Linear**: `W_i/N_i + c * (N_p / N_i)`
-- **Progressive Bias (Improved UCT)**:
+- **Progressive Bias (Improved UCT) [Chaslot et al., 2008]**:
 
 $$UCT_{\mathrm{PB}}(i) = \frac{W_i}{N_i} + c\sqrt{\frac{\ln N_{\mathrm{parent}}}{N_i}} + \frac{H_i}{N_i + 1}, \qquad H_i = \frac{1 + \tanh(\mathrm{eval}(s_i, p_i) / 5000)}{2} \in (0, 1)$$
 
@@ -343,4 +343,5 @@ We implemented and evaluated Minimax with Alpha-Beta pruning and MCTS-UCT on 3×
 2. L. Kocsis and C. Szepesvári, "Bandit based Monte-Carlo planning," in *Proc. ECML*, 2006, pp. 282–293.
 3. R. Coulom, "Efficient selectivity and backup operators in Monte-Carlo tree search," in *Proc. ICCG*, 2006, pp. 72–83.
 4. D. Silver et al., "Mastering the game of Go with deep neural networks and tree search," *Nature*, vol. 529, pp. 484–489, 2016.
-5. S. Russell and P. Norvig, *Artificial Intelligence: A Modern Approach*, 4th ed. Pearson, 2020.
+5. G. M. J.-B. Chaslot, M. H. M. Winands, H. J. van den Herik, J. W. H. M. Uiterwijk, and B. Bouzy, "Progressive strategies for Monte-Carlo tree search," *New Mathematics and Natural Computation*, vol. 4, no. 3, pp. 343–357, 2008.
+6. S. Russell and P. Norvig, *Artificial Intelligence: A Modern Approach*, 4th ed. Pearson, 2020.

@@ -66,7 +66,7 @@ Trò chơi được mô hình hóa như một trò chơi hai người, tổng b�
     \item \textbf{Trạng thái $s$:} Lưới $n \times n$ với mỗi ô nhận giá trị trong $\{X (+1), O (-1), \emptyset (0)\}$, trong đó $X$ đi trước.
     \item \textbf{Hành động $a$:} Đặt quân của người chơi hiện tại vào một ô trống. Để giữ không gian tìm kiếm khả thi trên bàn $15\times 15$, hàm \texttt{get\_legal\_moves()} giới hạn các nước ứng viên trong vùng lân cận khoảng cách Chebyshev $\text{radius} = 2$ quanh các quân đã đặt (và bắt buộc đánh ô trung tâm $(\lfloor n/2 \rfloor, \lfloor n/2 \rfloor)$ khi bàn trống). Bán kính $2$ giúp giữ lại các nước đe dọa cách một ô như \texttt{\_ O \_ O \_}.
     \item \textbf{Điều kiện dừng:} Có $\text{win\_len}$ quân liên tiếp theo hàng ngang, cột dọc hoặc đường chéo ($3$ trên bàn $3\times 3$; $5$ trên bàn $15\times 15$), hoặc bàn cờ đầy (hòa).
-    \item \textbf{Hàm lợi ích:} Với Minimax/Alpha-Beta là $+1{,}000{,}000$ (thắng), $-1{,}000{,}000$ (thua), $0$ (hòa), hoặc điểm lượng giá $\text{eval}(s, p)$ khi chạm giới hạn độ sâu. Với MCTS-UCT là $1{,}0$ (thắng), $0{,}5$ (hòa hoặc mô phỏng bị cắt), và $0{,}0$ (thua), nằm trong đoạn $[0, 1]$ theo yêu cầu của UCB1.
+    \item \textbf{Hàm lợi ích:} Với Minimax/Alpha-Beta là $+1.000.000$ (thắng), $-1.000.000$ (thua), $0$ (hòa), hoặc điểm lượng giá $\text{eval}(s, p)$ khi chạm giới hạn độ sâu. Với MCTS-UCT là $1{,}0$ (thắng), $0{,}5$ (hòa hoặc mô phỏng bị cắt), và $0{,}0$ (thua), nằm trong đoạn $[0, 1]$ theo yêu cầu của UCB1.
     \item \textbf{Bài toán mở rộng ($10\times 9$ Cờ Tướng):} Mỗi bên có $16$ quân thuộc $7$ loại (\texttt{K, A, B, N, R, C, P}; Đỏ đi trước). Bộ sinh nước đi cài đặt đầy đủ luật cung, sông, cản chân Mã, cản mắt Tượng, Pháo nhảy ngòi và chống hai Tướng đối mặt, khớp chuẩn \texttt{perft} từ thế khai cuộc ($44$, $1.920$, $79.666$ và $3.290.240$ nước ở độ sâu $1$--$4$). Chiếu bí/hết nước đi là thua; lặp thế Zobrist $3$ lần hoặc đạt $\text{max\_plies} = 200$ tính hòa.
 \end{itemize}
 
@@ -108,7 +108,7 @@ trong đó $s' = T(s, a)$ là trạng thái sau khi thực hiện nước đi $a
 \end{table}
 
 \subsection{MCTS + UCT và Cơ sở toán học}
-MCTS xây dựng cây tìm kiếm bất đối xứng qua $K$ vòng lặp gồm bốn bước~\cite{coulom2006,kocsis2006}:
+MCTS xây dựng cây tìm kiếm bất đối xứng qua $M$ vòng lặp gồm bốn bước~\cite{coulom2006,kocsis2006}:
 \begin{enumerate}
     \item \textbf{Selection (Lựa chọn):} Bắt đầu từ gốc, đi xuống theo \texttt{best\_child(c)} cực đại hóa UCT cho đến khi gặp nút kết thúc hoặc nút chưa mở rộng hết.
     \item \textbf{Expansion (Mở rộng):} Lấy một nước hợp lệ chưa thử và tạo thêm một nút con mới.

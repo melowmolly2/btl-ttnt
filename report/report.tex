@@ -106,7 +106,7 @@ Length & Open Ends & Score & Tactical Meaning \\
 \end{table}
 
 \subsection{MCTS + UCT and Mathematical Foundation}
-MCTS incrementally builds an asymmetric search tree over $K$ iterations of four phases~\cite{coulom2006,kocsis2006}:
+MCTS incrementally builds an asymmetric search tree over $M$ iterations of four phases~\cite{coulom2006,kocsis2006}:
 \begin{enumerate}
     \item \textbf{Selection:} Starting at the root, descend via \texttt{best\_child(c)} maximizing UCT until reaching a node that is either terminal or not fully expanded.
     \item \textbf{Expansion:} Pop one untried legal move and attach a new child node.

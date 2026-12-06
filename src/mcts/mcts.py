@@ -60,7 +60,7 @@ class MCTSAgent:
             }
             for ch in root.children
         ]
-        self.last_root_stats = sorted(stats, key=lambda s: s["N"], reverse=True)
+        self.last_root_stats = sorted(stats, key=lambda s: (s["N"], s["W"]), reverse=True)
         return root
 
     def get_move(self, board: Board) -> tuple[int, int]:

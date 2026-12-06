@@ -11,12 +11,12 @@ Một lượt bảo vệ nhóm (10–15 phút) thường gồm **3 chặng nối
 
 ### Chặng 1: Trình bày Slide (4–5 phút)
 Mở sẵn `slides/slides.pdf` ở chế độ toàn màn hình. Chia nhau nói ngắn gọn theo mạch:
-1. **Minh / Bảo (Slide 1–3, ~1 phút):** Giới thiệu đề tài, 3 miền bài toán (`3×3` kiểm chứng lý thuyết → `15×15` thử thách thực tế → `Cờ Tướng 10×9` mở rộng bonus) và 7 câu hỏi nghiên cứu `RQ1–RQ7`.
-2. **Slide 4–9 (~1.5–2 phút):** Nói lướt công thức cốt lõi — không đọc lại chữ trên slide:
+1. **Minh / Bảo (Slide 1–4, ~1 phút):** Giới thiệu đề tài, phân chia công việc thành viên, 3 miền bài toán (`3×3` kiểm chứng lý thuyết → `15×15` thử thách thực tế → `Cờ Tướng 10×9` mở rộng bonus) và 7 câu hỏi nghiên cứu `RQ1–RQ7`.
+2. **Slide 5–10 (~1.5–2 phút):** Nói lướt công thức cốt lõi — không đọc lại chữ trên slide:
    - Minimax + cắt tỉa Alpha-Beta ($\alpha \ge \beta$), lọc bán kính `radius = 2`, bảng trọng số phi tuyến `evaluate()`.
    - 4 pha MCTS-UCT, chứng minh Hoeffding cho công thức UCT, lý do chọn nước theo `N` (kèm tie-break `(N, W)`).
    - Các phần bonus: Rollout Heuristic, 4 biến thể UCT + Progressive Bias, và Cờ Tướng (`perft`, `Engine AI` vs `MCTS`).
-3. **Slide 10–15 (~1.5–2 phút):** Chốt các con số ấn tượng nhất:
+3. **Slide 11–16 (~1.5–2 phút):** Chốt các con số ấn tượng nhất:
    - Giảm nút: `-71,8%` (`3×3`), `-88,0%` (`15×15`), `-81,8%` (`Cờ Tướng AB`) và **`-92,4%`** (`Engine AI`).
    - Không thua trên `3×3`: **0/50 ván thua** trước `AB d=9` từ `≥ 1000` iters (tới `5000`).
    - Progressive Bias trên `15×15`: nhảy vọt **`52,0% → 98,0%`** ở `150` iters.
@@ -248,4 +248,4 @@ Bảng tra nhanh vị trí nếu giảng viên bảo *"Mở code chỉ chỗ nà
   python tests/test_xiangqi.py
   python ui.py
   ```
-- [ ] Thống nhất vai trò trình bày: **Minh** phụ trách phần Tic-Tac-Toe / Gomoku, cơ sở toán học UCT & Progressive Bias; **Bảo** phụ trách phần Cờ Tướng (`engine.py`, luật `perft`, `Engine AI`) & tích hợp; cả hai cùng nắm được cách `XiangqiBoard` kết nối hai phần với nhau.
+- [ ] Thống nhất vai trò trình bày: **Minh** phụ trách toàn bộ phần Tic-Tac-Toe / Gomoku, toán học UCT & Progressive Bias, thực nghiệm Tic-Tac-Toe, giao diện `ui.py` / `main.py`, tích hợp hệ thống & báo cáo/slide; **Bảo** phụ trách phần mở rộng Cờ Tướng (`src/xiangqi/`, luật `perft`, `Engine AI`, `test_xiangqi.py`) và thực nghiệm Cờ Tướng (`run_xiangqi_experiment.py`).

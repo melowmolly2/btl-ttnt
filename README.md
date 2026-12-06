@@ -51,7 +51,7 @@ btl-ttnt/
 │   └── on_tap_van_dap.md              # Kịch bản thuyết trình, demo & 33 câu hỏi vấn đáp code
 ├── slides/                            # Slide thuyết trình LaTeX Beamer (16:9)
 │   ├── slides.tex                     # Mã nguồn Beamer tiếng Việt
-│   └── slides.pdf                     # File PDF 15 trang sẵn sàng trình chiếu
+│   └── slides.pdf                     # File PDF 16 trang sẵn sàng trình chiếu
 ├── assets/
 │   └── figures/                       # Đồ thị kết quả cho report
 ├── main.py                            # Entry point CLI (chọn Tic-Tac-Toe hoặc Cờ Tướng)

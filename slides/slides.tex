@@ -57,7 +57,7 @@
     \begin{columns}[T]
         \column{0.58\textwidth}
         \begin{enumerate}\setlength{\itemsep}{8pt}
-            \item \textbf{Phát biểu bài toán \& Câu hỏi nghiên cứu (RQ1--RQ7)}
+            \item \textbf{Phân chia công việc \& Phát biểu bài toán (RQ1--RQ7)}
             \item \textbf{Phương pháp tìm kiếm:}
                   Minimax + Alpha-Beta, hàm lượng giá, MCTS-UCT \& cơ sở toán học
             \item \textbf{Các mở rộng Bonus:}
@@ -77,6 +77,39 @@
             \end{itemize}
         \end{block}
     \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slide 3: Phân chia công việc thành viên
+% -------------------------------------------------------------------------
+\begin{frame}{Phân chia công việc thành viên}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \begin{block}{Phạm Thiên Minh}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{4pt}
+                \item \textbf{Thuật toán \& Lõi Tic-Tac-Toe / Gomoku:} \texttt{Board} ($3\times 3$, $15\times 15$), hàm lượng giá \texttt{evaluate}, \texttt{Minimax}, \texttt{Alpha-Beta}, \texttt{MCTS-UCT}.
+                \item \textbf{Cơ sở toán học \& Cải tiến UCT:} Chứng minh MAB/Hoeffding, Rollout Heuristic, 4 biến thể UCT \& \textbf{Progressive Bias}.
+                \item \textbf{Thực nghiệm Tic-Tac-Toe:} Kịch bản thực nghiệm song song, trực quan hóa (\texttt{visualize.py}), kiểm thử (\texttt{test\_ttt.py}).
+                \item \textbf{Hệ thống \& Tài liệu:} Giao diện Tkinter (\texttt{ui.py}), CLI (\texttt{main.py}), tích hợp Cờ Tướng vào hệ thống chung, báo cáo IEEE (Anh/Việt) \& Slide.
+            \end{itemize}
+        \end{block}
+
+        \column{0.48\textwidth}
+        \begin{exampleblock}{Lục Gia Bảo}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{4pt}
+                \item \textbf{Mở rộng Cờ Tướng $10\times 9$ (\texttt{src/xiangqi/}):} Bộ máy luật đầy đủ khớp chuẩn \texttt{perft} ($44 / 1.920 / 79.666 / 3.290.240$).
+                \item \textbf{Engine AI chuyên biệt:} Negamax + Alpha-Beta + Iterative Deepening + Bảng băm Zobrist 64-bit + Quiescence Search + Move Ordering + Check Extension.
+                \item \textbf{Adapter \& Kiểm thử:} \texttt{XiangqiBoard}, \texttt{XiangqiEngineAgent} và bộ test (\texttt{test\_xiangqi.py}).
+                \item \textbf{Thực nghiệm Cờ Tướng:} Xây dựng và chạy bộ thực nghiệm (\texttt{run\_xiangqi\_experiment.py}): đếm nút, MCTS vs Random và đối đầu trực tiếp.
+            \end{itemize}
+        \end{exampleblock}
+    \end{columns}
+
+    \vspace{6pt}
+    \centering
+    \scriptsize\textit{Ghi chú: Thành viên Nguyễn Khắc Trọng hiện đang nghỉ học tạm thời nên không tham gia dự án.}
 \end{frame}
 
 % -------------------------------------------------------------------------
@@ -208,7 +241,7 @@
         ]
             \node[box] (s1) {\textbf{1. Selection}\\[3pt]Từ gốc đi xuống theo \texttt{UCT} cao nhất tới nút lá chưa mở rộng hết.};
             \node[box, right=of s1] (s2) {\textbf{2. Expansion}\\[3pt]Chọn 1 nước hợp lệ chưa thử để tạo nút con mới.};
-            \node[box, right=of s2] (s3) {\textbf{3. Simulation}\\[3pt]Rollout tới khi thắng/hòa/thua hoặc chạm ngưỡng bước ($r \in \{0, 0{,}5, 1\}$).};
+            \node[box, right=of s2] (s3) {\textbf{3. Simulation}\\[3pt]Rollout tới khi thắng/hòa/thua hoặc chạm ngưỡng bước ($r \in [0, 1]$).};
             \node[box, right=of s3] (s4) {\textbf{4. Backpropagation}\\[3pt]Cộng ngược $N \leftarrow N+1$, $W \leftarrow W+r$, đảo $r \leftarrow 1-r$ mỗi tầng.};
             \draw[arr] (s1) -- (s2);
             \draw[arr] (s2) -- (s3);
@@ -409,7 +442,7 @@
             \setlength{\tabcolsep}{2pt}
             \begin{tabular}{@{}lcc@{}}
                 \toprule
-                \textbf{Biến thể UCT} & \textbf{$3\times 3$ vs AB} & \textbf{$15\times 15$ (150 iters)} \\
+                \textbf{Biến thể UCT} & \textbf{$3\times 3$ (Không thua)} & \textbf{$15\times 15$ (Thắng)} \\
                 \midrule
                 Standard UCT & \textbf{96,0\%} & 52,0\% (2,71s) \\
                 No-sqrt & 95,0\% & 44,0\% (2,63s) \\
@@ -418,7 +451,8 @@
                 \rowcolor{UETLight}
                 \textbf{Prog.\ Bias} & 95,0\% & \textbf{98,0\% (2,39s)} \\
                 \bottomrule
-            \end{tabular}
+            \end{tabular}\\[2pt]
+            \tiny\textit{$3\times 3$: 300 iters vs AB(d=9); $15\times 15$: 150 iters vs Random.}
         \end{table}
 
         \column{0.52\textwidth}
