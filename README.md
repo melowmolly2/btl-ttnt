@@ -47,7 +47,8 @@ btl-ttnt/
 │   ├── report.md                      # Bản nháp Markdown
 │   ├── report.tex / report.pdf        # Bản IEEE tiếng Anh (nộp chính)
 │   ├── report_vi.tex / report_vi.pdf  # Bản dịch tiếng Việt
-│   └── tom_tat_de_hieu.md             # Bản tóm tắt trực quan để ôn vấn đáp
+│   ├── tom_tat_de_hieu.md             # Bản tóm tắt trực quan để ôn tập
+│   └── on_tap_van_dap.md              # Kịch bản thuyết trình, demo & 33 câu hỏi vấn đáp code
 ├── slides/                            # Slide thuyết trình LaTeX Beamer (16:9)
 │   ├── slides.tex                     # Mã nguồn Beamer tiếng Việt
 │   └── slides.pdf                     # File PDF 15 trang sẵn sàng trình chiếu
