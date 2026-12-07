@@ -7,6 +7,14 @@
 
 ---
 
+## Tài liệu trực tuyến (Overleaf)
+
+- **Report IEEE (English):** https://www.overleaf.com/project/6b16c7f0d21ac1e5dc333de6/share#d3f34c1c5a889387ed8215e0b016ead70a3ea932aabb7073
+- **Báo cáo IEEE (Tiếng Việt):** https://www.overleaf.com/project/6b16c83d837382f59f287deb/share#cecde6f4e877d672196b863551c924d97f1979e4de027f14
+- **Slide thuyết trình (17 trang):** https://www.overleaf.com/project/6b16c86c34a3a3a0a2bc5c95/share#c3f693db183a185cdc9ca98338ce89c1f28876b81fae6c55
+
+---
+
 ## Cấu trúc thư mục
 
 ```
