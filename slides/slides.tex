@@ -541,27 +541,38 @@
 % -------------------------------------------------------------------------
 \begin{frame}{Kiến trúc Hệ thống \& Kịch bản Demo (\texttt{ui.py})}
     \begin{columns}[T]
-        \column{0.50\textwidth}
+        \column{0.48\textwidth}
         \begin{block}{Cấu trúc mã nguồn hợp nhất}
             \scriptsize
-            \begin{itemize}\setlength{\itemsep}{3pt}
-                \item \texttt{src/game/}: Bàn cờ \& vòng lặp Tic-Tac-Toe / Gomoku.
-                \item \texttt{src/xiangqi/}: Engine chuẩn \texttt{perft}, \texttt{XiangqiBoard}, Rollout.
+            \begin{itemize}\setlength{\itemsep}{1.5pt}
+                \item \texttt{src/game/} \& \texttt{src/xiangqi/}: Bàn cờ $3\times 3$/$15\times 15$ \& Engine Cờ Tướng chuẩn \texttt{perft}.
                 \item \texttt{src/minimax/} \& \texttt{src/mcts/}: Thuật toán dùng chung cho cả 2 game.
-                \item \texttt{tests/}: \texttt{test\_ttt.py} ($6/6$) \& \texttt{test\_xiangqi.py} ($14/14$ pass).
-                \item \texttt{experiments/}: Chạy song song \texttt{ProcessPoolExecutor}.
+                \item \texttt{tests/} ($20/20$ pass) \& \texttt{experiments/} (\texttt{ProcessPoolExecutor}).
             \end{itemize}
         \end{block}
 
-        \column{0.46\textwidth}
+        \column{0.48\textwidth}
         \begin{exampleblock}{Demo giao diện Tkinter (\texttt{python ui.py})}
             \scriptsize
-            \begin{itemize}\setlength{\itemsep}{3pt}
-                \item Chọn chế độ \textbf{Tic-Tac-Toe} hoặc \textbf{Cờ Tướng} trên một màn hình \texttt{SetupScreen} duy nhất.
-                \item Đấu \textbf{Human vs AI} hoặc \textbf{AI vs AI} (chọn độ sâu, số iters, $c$, Heuristic, 5 biến thể UCT, Engine AI Dễ/Vừa/Khó).
-                \item Hiển thị trực tiếp \textbf{Nodes} và bảng \textbf{Top-3 $N, W/N$} tại nút gốc, hỗ trợ Undo, chữ Hán/Latin, tự ghi \texttt{logs/}.
+            \begin{itemize}\setlength{\itemsep}{1.5pt}
+                \item Chọn \textbf{Cờ Caro / Tic-Tac-Toe} hoặc \textbf{Cờ Tướng} trên \texttt{SetupScreen}.
+                \item Đấu \textbf{Human vs AI} / \textbf{AI vs AI}; tùy chỉnh depth, iters, $c$, biến thể UCT, Engine AI.
+                \item Hiện trực tiếp \textbf{Nodes}, \textbf{Top-3 $N, W/N$}, Undo, chữ Hán/Latin, tự ghi \texttt{logs/}.
             \end{itemize}
         \end{exampleblock}
+    \end{columns}
+
+    \vspace{4pt}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \centering
+        \includegraphics[width=0.95\linewidth, height=0.40\textheight, keepaspectratio]{../assets/figures/ui_gomoku_15x15.png}\\[2pt]
+        \tiny\textit{Gomoku $15\times 15$: \texttt{MCTS (Prog.\ Bias)} hiển thị Top-3 $N, W/N$.}
+
+        \column{0.48\textwidth}
+        \centering
+        \includegraphics[width=0.95\linewidth, height=0.40\textheight, keepaspectratio]{../assets/figures/ui_xiangqi_10x9.png}\\[2pt]
+        \tiny\textit{Cờ Tướng $10\times 9$: Bàn gỗ chữ Hán, \texttt{Engine AI} \& gợi ý nước hợp lệ.}
     \end{columns}
 \end{frame}
 

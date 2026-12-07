@@ -50,12 +50,20 @@ btl-ttnt/
 │   ├── slides.tex                     # Mã nguồn Beamer tiếng Việt
 │   └── slides.pdf                     # File PDF 17 trang sẵn sàng trình chiếu
 ├── assets/
-│   └── figures/                       # Đồ thị kết quả cho report
+│   └── figures/                       # Đồ thị kết quả & ảnh chụp giao diện
 ├── main.py                            # Entry point CLI (chọn Tic-Tac-Toe hoặc Cờ Tướng)
 ├── ui.py                              # Giao diện đồ họa Tkinter (hỗ trợ cả Tic-Tac-Toe & Cờ Tướng)
 ├── requirements.txt                   # Thư viện Python cần thiết
 └── README.md                          # File này
 ```
+
+---
+
+## Giao diện đồ họa (Tkinter UI)
+
+| Gomoku 15×15 (`MCTS + Progressive Bias`) | Cờ Tướng 10×9 (`Engine AI` & Gợi ý nước đi) |
+|---|---|
+| ![Gomoku 15x15 UI](assets/figures/ui_gomoku_15x15.png) | ![Xiangqi 10x9 UI](assets/figures/ui_xiangqi_10x9.png) |
 
 ---
 
