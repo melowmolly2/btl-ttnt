@@ -113,7 +113,7 @@
 \end{frame}
 
 % -------------------------------------------------------------------------
-% Slide 3: Phát biểu bài toán & Câu hỏi nghiên cứu
+% Slide 4: Phát biểu bài toán & Câu hỏi nghiên cứu
 % -------------------------------------------------------------------------
 \begin{frame}{Phát biểu bài toán \& Câu hỏi nghiên cứu (RQ1--RQ7)}
     \begin{table}
@@ -157,7 +157,7 @@
 \end{frame}
 
 % -------------------------------------------------------------------------
-% Slide 4: Phương pháp 1: Minimax & Alpha-Beta Pruning
+% Slide 5: Phương pháp 1: Minimax & Alpha-Beta Pruning
 % -------------------------------------------------------------------------
 \begin{frame}{Phương pháp 1: Minimax \& Cắt tỉa Alpha-Beta}
     \begin{columns}[T]
@@ -192,7 +192,7 @@
 \end{frame}
 
 % -------------------------------------------------------------------------
-% Slide 5: Hàm lượng giá Heuristic (Gomoku 15x15)
+% Slide 6: Hàm lượng giá Heuristic (Gomoku 15x15)
 % -------------------------------------------------------------------------
 \begin{frame}{Hàm lượng giá Heuristic trên Gomoku $15\times 15$}
     \begin{columns}[T]
@@ -229,7 +229,7 @@
 \end{frame}
 
 % -------------------------------------------------------------------------
-% Slide 6: Phương pháp 2: MCTS-UCT (4 pha)
+% Slide 7: Phương pháp 2: MCTS-UCT (4 pha)
 % -------------------------------------------------------------------------
 \begin{frame}{Phương pháp 2: Tìm kiếm Cây Monte Carlo (MCTS + UCT)}
     \begin{center}
@@ -271,7 +271,7 @@
 \end{frame}
 
 % -------------------------------------------------------------------------
-% Slide 7: Cơ sở toán học UCT & Chọn nước theo N
+% Slide 8: Cơ sở toán học UCT & Chọn nước theo N
 % -------------------------------------------------------------------------
 \begin{frame}{Cơ sở Toán học UCT \& Chọn nước theo $N$ (RQ5)}
     \begin{columns}[T]
@@ -302,7 +302,7 @@
 \end{frame}
 
 % -------------------------------------------------------------------------
-% Slide 8: Cải tiến MCTS (Bonus): Rollout Heuristic & Progressive Bias
+% Slide 9: Cải tiến MCTS (Bonus): Rollout Heuristic & Progressive Bias
 % -------------------------------------------------------------------------
 \begin{frame}{Cải tiến MCTS (Bonus): Rollout Heuristic \& Progressive Bias}
     \begin{columns}[T]
@@ -332,7 +332,7 @@
 \end{frame}
 
 % -------------------------------------------------------------------------
-% Slide 9: Mở rộng (Bonus): Tích hợp Cờ Tướng 10x9
+% Slide 10: Mở rộng (Bonus): Tích hợp Cờ Tướng 10x9
 % -------------------------------------------------------------------------
 \begin{frame}{Mở rộng (Bonus): Tích hợp Cờ Tướng $10\times 9$ (\texttt{src/xiangqi/})}
     \begin{columns}[T]
@@ -359,7 +359,46 @@
 \end{frame}
 
 % -------------------------------------------------------------------------
-% Slide 10: Kết quả 1 — Cắt tỉa Alpha-Beta (Số nút)
+% -------------------------------------------------------------------------
+% Slide 11: Thiết lập Thực nghiệm
+% -------------------------------------------------------------------------
+\begin{frame}{Thiết lập Thực nghiệm}
+    \begin{columns}[T]
+        \column{0.42\textwidth}
+        \begin{block}{Môi trường \& Nguyên tắc công bằng}
+            \scriptsize
+            \begin{itemize}\setlength{\itemsep}{4pt}
+                \item \textbf{Phần cứng \& Thư viện:} Python 3.14 (NumPy, Matplotlib), CPU 12 nhân chạy song song bằng \texttt{ProcessPoolExecutor}.
+                \item \textbf{Seed cố định:} Gắn seed tất định theo từng ván để bảo đảm tái lập hoàn toàn kết quả.
+                \item \textbf{Đổi lượt luân phiên:} Đánh $X$/Đỏ ở ván chẵn, $O$/Đen ở ván lẻ nhằm loại bỏ lợi thế đi trước.
+                \item \textbf{Quy mô mẫu:} \textbf{50--100 ván/cấu hình} cho toàn bộ các thí nghiệm đối kháng.
+            \end{itemize}
+        \end{block}
+
+        \column{0.55\textwidth}
+        \begin{table}
+            \centering
+            \scriptsize
+            \setlength{\tabcolsep}{2pt}
+            \begin{tabular}{@{}llll@{}}
+                \toprule
+                \textbf{Thí nghiệm} & \textbf{Bàn cờ} & \textbf{Đối thủ} & \textbf{Số ván} \\
+                \midrule
+                Minimax vs AB & $3\times 3$, $15\times 15$ & Thế cờ chuẩn & 1 thế \\
+                MCTS $c \times$ iters & $3\times 3$ / $15\times 15$ & Random & 100 / 50 \\
+                Không thua & $3\times 3$ & AB(d=9), Rand & 50 \\
+                So sánh Rollout & $3\times 3$ / $15\times 15$ & Random & 100 / 50 \\
+                Biến thể UCT \& PB & $3\times 3$ / $15\times 15$ & AB(d=9), Rand & 100 / 50 \\
+                \rowcolor{UETLight}
+                Mở rộng Cờ Tướng & $10\times 9$ & Rand, AB(d=2), MCTS & 50 \\
+                \bottomrule
+            \end{tabular}
+        \end{table}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% Slide 12: Kết quả 1 — Cắt tỉa Alpha-Beta (Số nút)
 % -------------------------------------------------------------------------
 \begin{frame}{Kết quả 1: Hiệu quả Cắt tỉa Alpha-Beta trên 3 bài toán (RQ1 \& RQ7)}
     \begin{columns}[T]
@@ -395,7 +434,7 @@
 \end{frame}
 
 % -------------------------------------------------------------------------
-% Slide 11: Kết quả 2 — Không thua trên 3x3 & Khảo sát c
+% Slide 13: Kết quả 2 — Không thua trên 3x3 & Khảo sát c
 % -------------------------------------------------------------------------
 \begin{frame}{Kết quả 2: Không thua trên $3\times 3$ \& Ảnh hưởng của $c$ (RQ2 \& RQ3)}
     \begin{columns}[T]
@@ -424,7 +463,7 @@
 \end{frame}
 
 % -------------------------------------------------------------------------
-% Slide 12: Kết quả 3 — Rollout Heuristic & Progressive Bias
+% Slide 14: Kết quả 3 — Rollout Heuristic & Progressive Bias
 % -------------------------------------------------------------------------
 \begin{frame}{Kết quả 3: Rollout Heuristic \& Biến thể UCT (RQ4 \& RQ6)}
     \begin{columns}[T]
@@ -462,7 +501,7 @@
 \end{frame}
 
 % -------------------------------------------------------------------------
-% Slide 13: Kết quả 4 — Thực nghiệm Cờ Tướng 10x9
+% Slide 15: Kết quả 4 — Thực nghiệm Cờ Tướng 10x9
 % -------------------------------------------------------------------------
 \begin{frame}{Kết quả 4: Thực nghiệm Cờ Tướng $10\times 9$ (RQ7)}
     \begin{columns}[T]
@@ -498,7 +537,7 @@
 \end{frame}
 
 % -------------------------------------------------------------------------
-% Slide 14: Kiến trúc hệ thống & Demo trực tiếp
+% Slide 16: Kiến trúc hệ thống & Demo trực tiếp
 % -------------------------------------------------------------------------
 \begin{frame}{Kiến trúc Hệ thống \& Kịch bản Demo (\texttt{ui.py})}
     \begin{columns}[T]
@@ -527,14 +566,14 @@
 \end{frame}
 
 % -------------------------------------------------------------------------
-% Slide 15: Kết luận & Hướng phát triển
+% Slide 17: Kết luận & Hướng phát triển
 % -------------------------------------------------------------------------
 \begin{frame}{Kết luận, Hạn chế \& Hướng phát triển}
     \begin{columns}[T]
         \column{0.52\textwidth}
         \begin{block}{Tổng kết đóng góp chính}
             \scriptsize
-            \begin{itemize}\setlength{\itemsep}{4pt}
+            \begin{itemize}\setlength{\itemsep}{3pt}
                 \item Cài đặt và so sánh toàn diện \textbf{Minimax + Alpha-Beta} và \textbf{MCTS-UCT} trên 3 mức độ phức tạp: $3\times 3$, $15\times 15$, Cờ Tướng $10\times 9$.
                 \item Chứng minh thực nghiệm MCTS không thua trên $3\times 3$ ($\ge 1000$ iters) và vai trò thiết yếu của $\sqrt{\cdot}$, $\ln$ trong UCT.
                 \item \textbf{Progressive Bias} nâng tỷ lệ thắng $15\times 15$ từ $52{,}0\% \rightarrow \mathbf{98{,}0\%}$; \textbf{Engine AI} Cờ Tướng giảm $\mathbf{92{,}4\%}$ số nút và thắng \textbf{50--0}.
@@ -544,7 +583,7 @@
         \column{0.44\textwidth}
         \begin{alertblock}{Hạn chế \& Hướng mở rộng}
             \scriptsize
-            \begin{itemize}\setlength{\itemsep}{4pt}
+            \begin{itemize}\setlength{\itemsep}{3pt}
                 \item \textbf{Tree Reuse:} Chưa tái sử dụng cây MCTS qua các lượt đi.
                 \item \textbf{Rollout cutoff $15\times 15$:} Thay \texttt{0.5} bằng điểm \texttt{evaluate()} chuẩn hóa.
                 \item \textbf{Cờ Tướng nâng cao:} Bổ sung luật chiếu/đuổi liên tục, sách khai cuộc, và mạng neural Policy/Value nhẹ thay cho rollout ngẫu nhiên.
@@ -552,9 +591,18 @@
         \end{alertblock}
     \end{columns}
 
-    \vspace{8pt}
+    \vspace{4pt}
+    \begin{exampleblock}{Khi nào chọn Minimax-AB vs MCTS-UCT?}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{2pt}
+            \item \textbf{Minimax-AB (+TT/QS):} Vượt trội ở trò chơi chiến thuật sắc bén cần tính sâu khi có hàm lượng giá tốt (Cờ Tướng, $3\times 3$).
+            \item \textbf{MCTS-UCT (+PB/Neural):} Phù hợp không gian nhánh rộng, cần tìm kiếm linh hoạt theo thời gian (\textit{anytime}) và dễ tích hợp tri thức định hướng.
+        \end{itemize}
+    \end{exampleblock}
+
+    \vspace{4pt}
     \centering
-    {\Large\bfseries\color{UETBlue} Cảm ơn Thầy/Cô đã lắng nghe!}\\[3pt]
+    {\large\bfseries\color{UETBlue} Cảm ơn Thầy/Cô đã lắng nghe!}\\[2pt]
     {\small Sẵn sàng Demo trực tiếp (\texttt{python ui.py}) và trả lời câu hỏi vấn đáp.}
 \end{frame}
 

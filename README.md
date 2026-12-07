@@ -42,16 +42,13 @@ btl-ttnt/
 │   ├── run_uct_variants_experiment.py # So sánh biến thể UCT & Progressive Bias
 │   ├── run_xiangqi_experiment.py      # Thực nghiệm Minimax/AB/Engine AI & MCTS trên Cờ Tướng
 │   └── results/                       # JSON kết quả thực nghiệm
-├── giai thich tung file/              # Tài liệu giải thích chi tiết từng module
 ├── report/                            # Bản report IEEE conference paper
 │   ├── report.md                      # Bản nháp Markdown
 │   ├── report.tex / report.pdf        # Bản IEEE tiếng Anh (nộp chính)
-│   ├── report_vi.tex / report_vi.pdf  # Bản dịch tiếng Việt
-│   ├── tom_tat_de_hieu.md             # Bản tóm tắt trực quan để ôn tập
-│   └── on_tap_van_dap.md              # Kịch bản thuyết trình, demo & 33 câu hỏi vấn đáp code
+│   └── report_vi.tex / report_vi.pdf  # Bản dịch tiếng Việt
 ├── slides/                            # Slide thuyết trình LaTeX Beamer (16:9)
 │   ├── slides.tex                     # Mã nguồn Beamer tiếng Việt
-│   └── slides.pdf                     # File PDF 16 trang sẵn sàng trình chiếu
+│   └── slides.pdf                     # File PDF 17 trang sẵn sàng trình chiếu
 ├── assets/
 │   └── figures/                       # Đồ thị kết quả cho report
 ├── main.py                            # Entry point CLI (chọn Tic-Tac-Toe hoặc Cờ Tướng)
