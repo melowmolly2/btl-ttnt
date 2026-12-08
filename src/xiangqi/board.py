@@ -88,11 +88,13 @@ class XiangqiBoard:
         return self._get_outcome() == "draw"
 
     def get_legal_moves(self) -> list[tuple[int, int]]:
+        """Trả về danh sách nước đi hợp lệ `(frm, to)`, hoặc rỗng nếu ván đã kết thúc."""
         if self.is_terminal:
             return []
         return list(self._legal_moves())
 
     def make_move(self, frm: int, to: int) -> bool:
+        """Thực hiện nước đi `(frm, to)` và xóa cache kết quả/nước đi cũ."""
         move = (frm, to)
         if self.is_terminal or move not in self._legal_moves():
             return False
@@ -103,6 +105,7 @@ class XiangqiBoard:
         return True
 
     def undo_move(self) -> bool:
+        """Hoàn tác nước đi cuối cùng trên bàn Cờ tướng."""
         if not self.pos.stack:
             return False
         self.pos.unmake()
@@ -148,6 +151,7 @@ class XiangqiEngineAgent:
         self.last_result = None
 
     def get_move(self, board: XiangqiBoard) -> tuple[int, int]:
+        """Tìm và trả về nước đi tốt nhất bằng engine chuyên biệt kèm thống kê số nút."""
         res = self.ai.find_best_move(board.pos.copy())
         self.nodes_visited = res.nodes
         self.last_result = res
@@ -155,6 +159,7 @@ class XiangqiEngineAgent:
 
 
 def random_agent(board: XiangqiBoard) -> tuple[int, int]:
+    """Tác tử chọn ngẫu nhiên một nước hợp lệ trên bàn Cờ tướng."""
     return random.choice(board.get_legal_moves())
 
 

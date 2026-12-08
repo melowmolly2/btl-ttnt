@@ -1,24 +1,41 @@
+"""
+engine.py — Bộ sinh nước đi chuẩn luật và Engine AI chuyên biệt cho Cờ Tướng 10×9.
+
+Bao gồm:
+1. Bảng nước đi tính sẵn (precomputed move/attack tables), xử lý đầy đủ cản chân Mã,
+   cản mắt Tượng, chiếu tướng, mặt tướng (hai Tướng đối mặt) và hòa lặp thế 3 lần.
+2. Position: biểu diễn bàn cờ 90 ô với cập nhật gia tăng O(1) cho điểm vị trí-chất quân
+   (`score`) và khóa băm Zobrist 64-bit (`hash`).
+3. AI (Xiangqi Engine): Iterative Deepening, Negamax + Alpha-Beta, Transposition Table,
+   Move Ordering 4 tầng (TT -> MVV-LVA -> Killer -> History), Check Extension và
+   Quiescence Search.
+"""
 import random
 import time
 from collections import namedtuple
 
+# Kích thước bàn cờ 10 hàng × 9 cột (90 ô) và ký hiệu lượt đi
 ROWS, COLS = 10, 9
 RED, BLACK = 0, 1
 START_FEN = "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w"
 
+# Hằng số tìm kiếm: vô cực, điểm chiếu bí và ngưỡng nhận diện điểm mate theo ply
 INF = 10 ** 9
 MATE = 100000
 MATE_BOUND = MATE - 200
 MAX_PLY = 96
 
+# Giá trị chất quân cơ bản (chữ hoa = Đỏ, chữ thường = Đen)
 MATERIAL = {"K": 0, "A": 200, "B": 200, "N": 400, "R": 900, "C": 450, "P": 100}
 
 
 def _bonus(t, r, c):
+    """Tính điểm thưởng vị trí (Piece-Square Bonus) theo tọa độ chuẩn hóa góc nhìn Đỏ."""
     center = 4 - abs(c - 4)
     adv = 9 - r
     if t == "P":
         if r <= 4:
+            # Tốt đã qua sông được cộng thưởng lớn theo độ tiến và độ gần trục giữa
             return 80 + center * 5 + (4 - r) * 3
         return center
     if t == "N":
@@ -30,6 +47,7 @@ def _bonus(t, r, c):
     return 0
 
 
+# Bảng điểm tính sẵn VAL[quân][ô]: Đỏ dương, Đen âm để cập nhật O(1) khi make/unmake
 VAL = {}
 for _p in "KABNRCPkabnrcp":
     _t, _red = _p.upper(), _p.isupper()
@@ -40,19 +58,27 @@ for _p in "KABNRCPkabnrcp":
         _tab.append(_v if _red else -_v)
     VAL[_p] = _tab
 
+# Khóa Zobrist 64-bit cố định seed 2024 để băm thế cờ nhanh và tái lập được
 _rng = random.Random(2024)
 ZOBRIST = {p: [_rng.getrandbits(64) for _ in range(90)] for p in "KABNRCPkabnrcp"}
 ZOBRIST_SIDE = _rng.getrandbits(64)
 
 
 def _on(r, c):
+    """Kiểm tra tọa độ (r, c) có nằm trong bàn cờ 10×9 không."""
     return 0 <= r < ROWS and 0 <= c < COLS
 
 
 def _palace(r, c, red):
+    """Kiểm tra tọa độ (r, c) có nằm trong cung Tướng/Sĩ của bên tương ứng không."""
     return 3 <= c <= 5 and ((7 <= r <= 9) if red else (0 <= r <= 2))
 
 
+# ------------------------------------------------------------------
+# Bảng nước đi & tấn công tính sẵn cho 90 ô
+# ------------------------------------------------------------------
+# ELEPHANT_MOVES / HORSE_MOVES lưu cặp (ô_đích, ô_cản);
+# PAWN_ATTACK / HORSE_ATTACK lưu hướng đánh ngược từ Tướng để kiểm tra chiếu nhanh.
 KING_MOVES = [[[] for _ in range(90)] for _ in range(2)]
 ADVISOR_MOVES = [[[] for _ in range(90)] for _ in range(2)]
 ELEPHANT_MOVES = [[[] for _ in range(90)] for _ in range(2)]
@@ -118,11 +144,13 @@ _STEP_TABLE = {"K": KING_MOVES, "A": ADVISOR_MOVES, "P": PAWN_MOVES}
 
 
 def move_to_str(move):
+    """Chuyển nước đi `(frm, to)` (chỉ số 0..89) sang ký hiệu đại số (vd: 'h2e2')."""
     (r1, c1), (r2, c2) = divmod(move[0], 9), divmod(move[1], 9)
     return "%s%d%s%d" % ("abcdefghi"[c1], 9 - r1, "abcdefghi"[c2], 9 - r2)
 
 
 def str_to_move(text):
+    """Phân tích chuỗi nước đi dạng 'h2e2' thành tuple `(frm, to)`."""
     t = text.strip().lower()
     if len(t) != 4 or t[0] not in "abcdefghi" or t[2] not in "abcdefghi" \
             or not t[1].isdigit() or not t[3].isdigit():
@@ -132,7 +160,21 @@ def str_to_move(text):
 
 
 class Position:
+    """
+    Trạng thái bàn Cờ Tướng 10×9 với cập nhật gia tăng điểm số và khóa Zobrist.
+
+    Attributes
+    ----------
+    board : list[str] — mảng 90 phần tử ký hiệu quân hoặc '.'
+    side  : int       — lượt đi hiện tại (RED=0 hoặc BLACK=1)
+    king  : list[int] — chỉ số ô hiện tại của [Tướng Đỏ, Tướng Đen]
+    score : int       — tổng điểm vật chất + vị trí theo góc nhìn Đỏ
+    hash  : int       — mã băm Zobrist 64-bit phục vụ TT và kiểm tra lặp thế
+    rep   : dict      — đếm số lần xuất hiện của mỗi khóa hash trong ván
+    """
+
     def __init__(self, fen=START_FEN):
+        """Khởi tạo bàn cờ từ chuỗi FEN (mặc định là thế khai cuộc chuẩn)."""
         parts = fen.split()
         self.board = []
         for row in parts[0].split("/"):
@@ -159,6 +201,7 @@ class Position:
         self.rep = {self.hash: 1}
 
     def copy(self):
+        """Tạo bản sao độc lập (không sao chép undo stack để tiết kiệm bộ nhớ)."""
         p = Position.__new__(Position)
         p.board = self.board[:]
         p.side = self.side
@@ -170,6 +213,7 @@ class Position:
         return p
 
     def to_fen(self):
+        """Xuất trạng thái bàn cờ hiện tại ra chuỗi FEN."""
         rows = []
         for r in range(ROWS):
             row, empty = "", 0
@@ -184,6 +228,7 @@ class Position:
         return "/".join(rows) + (" w" if self.side == RED else " b")
 
     def __str__(self):
+        """Hiển thị bàn cờ 10×9 kèm ranh giới sông và trục tọa độ đại số."""
         lines = ["    a b c d e f g h i"]
         for r in range(ROWS):
             lines.append(" %d  %s" % (9 - r, " ".join(self.board[r * 9:r * 9 + 9])))
@@ -193,10 +238,12 @@ class Position:
         return "\n".join(lines)
 
     def make(self, move):
+        """Đi một nước `(frm, to)` và cập nhật O(1) Zobrist hash, điểm số, bộ đếm lặp thế."""
         frm, to = move
         board = self.board
         p, cap = board[frm], board[to]
         self.stack.append((move, cap, self.hash, self.score))
+        # XOR bỏ quân ở ô xuất phát, thêm quân ở ô đích và đảo bit lượt đi
         h = self.hash ^ ZOBRIST[p][frm] ^ ZOBRIST[p][to] ^ ZOBRIST_SIDE
         sc = self.score - VAL[p][frm] + VAL[p][to]
         if cap != ".":
@@ -213,6 +260,7 @@ class Position:
         return cap
 
     def unmake(self):
+        """Hoàn tác nước đi cuối cùng dựa trên snapshot lưu trong `self.stack`."""
         move, cap, h, sc = self.stack.pop()
         frm, to = move
         board = self.board
@@ -231,6 +279,10 @@ class Position:
         self.side ^= 1
 
     def gen_moves(self, captures_only=False):
+        """
+        Sinh toàn bộ nước đi giả hợp lệ (pseudo-legal) cho bên đang tới lượt.
+        Nếu `captures_only=True`, chỉ trả về các nước ăn quân (dùng cho Quiescence Search).
+        """
         board, side = self.board, self.side
         red = side == RED
         moves = []
@@ -241,6 +293,7 @@ class Position:
                 continue
             t = p.upper()
             if t == "R":
+                # Xe: trượt dọc theo 4 tia thẳng đến khi gặp quân cản
                 for ray in RAYS[s]:
                     for to in ray:
                         q = board[to]
@@ -252,6 +305,7 @@ class Position:
                                 add((s, to))
                             break
             elif t == "C":
+                # Pháo: đi không cần ngòi, nhưng ăn quân phải nhảy qua đúng 1 ngòi (`jumped`)
                 for ray in RAYS[s]:
                     jumped = False
                     for to in ray:
@@ -267,6 +321,7 @@ class Position:
                                 add((s, to))
                             break
             elif t == "N":
+                # Mã: kiểm tra ô cản chân (`leg`) trước khi đi chữ Nhật
                 for to, leg in HORSE_MOVES[s]:
                     if board[leg] != ".":
                         continue
@@ -277,6 +332,7 @@ class Position:
                     elif q.isupper() != red:
                         add((s, to))
             elif t == "B":
+                # Tượng: kiểm tra ô mắt Tượng (`eye`) và chỉ đi bên sân nhà
                 for to, eye in ELEPHANT_MOVES[side][s]:
                     if board[eye] != ".":
                         continue
@@ -287,6 +343,7 @@ class Position:
                     elif q.isupper() != red:
                         add((s, to))
             else:
+                # Tướng, Sĩ, Tốt dùng bảng đích tính sẵn theo bên
                 for to in _STEP_TABLE[t][side][s]:
                     q = board[to]
                     if q == ".":
@@ -297,12 +354,14 @@ class Position:
         return moves
 
     def king_attacked(self, side):
+        """Kiểm tra Tướng bên `side` có đang bị chiếu hoặc đối mặt trực tiếp Tướng địch không."""
         board = self.board
         k = self.king[side]
         if side == RED:
             eR, eC, eN, eP, eK = "r", "c", "n", "p", "k"
         else:
             eR, eC, eN, eP, eK = "R", "C", "N", "P", "K"
+        # Quét 4 tia từ Tướng: gặp Xe/Tướng địch ngay không cản (luật mặt tướng), hoặc Pháo sau đúng 1 ngòi
         for ray in RAYS[k]:
             screen = False
             for s in ray:
@@ -326,6 +385,7 @@ class Position:
         return False
 
     def legal_moves(self):
+        """Lọc danh sách nước đi hợp lệ (không để Tướng mình bị chiếu sau khi đi)."""
         side, res = self.side, []
         for m in self.gen_moves():
             self.make(m)
@@ -335,9 +395,11 @@ class Position:
         return res
 
     def in_check(self):
+        """Trả về True nếu bên đang tới lượt bị chiếu tướng."""
         return self.king_attacked(self.side)
 
     def result(self):
+        """Trả về 'red', 'black', 'draw' (lặp thế 3 lần), hoặc None nếu ván chưa kết thúc."""
         if not self.legal_moves():
             return "black" if self.side == RED else "red"
         if self.rep.get(self.hash, 0) >= 3:
@@ -345,9 +407,11 @@ class Position:
         return None
 
     def evaluate(self):
+        """Đánh giá tĩnh thế cờ từ góc nhìn bên đang đi (cộng thêm +8 điểm tempo)."""
         return (self.score if self.side == RED else -self.score) + 8
 
 
+# Cờ loại cận lưu trong Transposition Table và trọng số MVV-LVA cho sắp xếp nước ăn quân
 EXACT, LOWER, UPPER = 0, 1, 2
 MVV = {"P": 10, "A": 20, "B": 20, "N": 40, "C": 45, "R": 90, "K": 1000}
 ATT = {"P": 1, "A": 2, "B": 2, "N": 4, "C": 4, "R": 9, "K": 10}
@@ -356,13 +420,21 @@ SearchResult = namedtuple("SearchResult", "move score depth nodes seconds")
 
 
 class AI:
+    """
+    Engine tìm kiếm Cờ Tướng tối ưu: Iterative Deepening + Negamax Alpha-Beta
+    kèm Zobrist Transposition Table, Move Ordering 4 tầng, Check Extension
+    và Quiescence Search.
+    """
+
     def __init__(self, max_depth=4, time_limit=3.0):
+        """Khởi tạo AI với độ sâu tối đa `max_depth` và giới hạn thời gian `time_limit` (giây)."""
         self.max_depth = max_depth
         self.time_limit = time_limit
         self.tt = {}
         self._reset()
 
     def _reset(self):
+        """Đặt lại Killer Moves, History Table và bộ đếm nút cho lượt tìm kiếm mới."""
         self.killers = [[None, None] for _ in range(MAX_PLY + 2)]
         self.history = {}
         self.nodes = 0
@@ -370,9 +442,11 @@ class AI:
         self.deadline = 0.0
 
     def _order(self, board, moves, tt_move, ply):
+        """Sắp xếp nước đi 4 tầng: TT move -> MVV-LVA -> Killer moves -> History heuristic."""
         killers, history = self.killers[ply], self.history
 
         def key(m):
+            """Hàm khóa chấm điểm ưu tiên từng nước đi cho Move Ordering."""
             if m == tt_move:
                 return 10 ** 7
             cap = board[m[1]]
@@ -385,14 +459,17 @@ class AI:
         moves.sort(key=key, reverse=True)
 
     def _check_time(self):
+        """Kiểm tra ngưỡng thời gian mỗi 1024 nút để giảm chi phí gọi `time.time()`."""
         if (self.nodes & 1023) == 0 and time.time() >= self.deadline:
             self.stopped = True
 
     def _quiesce(self, pos, alpha, beta, ply):
+        """Tìm kiếm yên tĩnh (Quiescence Search) chỉ xét nước ăn quân để tránh hiệu ứng chân trời."""
         self.nodes += 1
         self._check_time()
         if self.stopped:
             return 0
+        # Điểm đứng yên (stand-pat): nếu không ăn quân cũng đã đủ >= beta thì cắt nhánh
         stand = pos.evaluate()
         if ply >= MAX_PLY or stand >= beta:
             return stand
@@ -417,6 +494,7 @@ class AI:
         return alpha
 
     def _search(self, pos, depth, alpha, beta, ply):
+        """Tìm kiếm Negamax + Alpha-Beta đệ quy kèm TT, Check Extension và cập nhật Killer/History."""
         self.nodes += 1
         self._check_time()
         if self.stopped:
@@ -425,6 +503,7 @@ class AI:
             return 0
 
         side = pos.side
+        # Gia hạn độ sâu (Check Extension) khi đang bị chiếu để không bỏ sót đòn sát cuộc
         if ply < 30 and pos.king_attacked(side):
             depth += 1
         if depth <= 0:
@@ -436,6 +515,7 @@ class AI:
         if entry:
             e_depth, e_flag, e_score, tt_move = entry
             if e_depth >= depth:
+                # Khôi phục điểm chiếu bí tương đối theo khoảng cách từ gốc (`ply`)
                 if e_score >= MATE_BOUND:
                     e_score -= ply
                 elif e_score <= -MATE_BOUND:
@@ -467,6 +547,7 @@ class AI:
                 if score > alpha:
                     alpha = score
                     if alpha >= beta:
+                        # Nước tĩnh gây cắt tỉa beta -> lưu vào Killer & cộng điểm History
                         if cap == ".":
                             k = self.killers[ply]
                             if k[0] != m:
@@ -489,6 +570,7 @@ class AI:
         return best
 
     def find_best_move(self, pos):
+        """Chạy Iterative Deepening 1..max_depth và trả về `SearchResult`."""
         start = time.time()
         self._reset()
         self.deadline = start + self.time_limit
@@ -522,6 +604,7 @@ class AI:
 
 
 def perft(pos, depth):
+    """Đếm tổng số thế cờ lá ở độ sâu `depth` để kiểm chứng tính đúng của bộ sinh nước đi."""
     if depth == 0:
         return 1
     side, n = pos.side, 0

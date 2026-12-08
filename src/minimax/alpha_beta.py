@@ -21,6 +21,7 @@ class AlphaBetaAgent:
         self.nodes_visited = 0
 
     def get_move(self, board: Board) -> tuple[int, int]:
+        """Trả về (row, col) — nước đi tốt nhất theo Minimax kèm cắt tỉa Alpha-Beta."""
         self.nodes_visited = 0
         me = board.current_player
         best_score = float("-inf")
@@ -43,6 +44,7 @@ class AlphaBetaAgent:
         self, board: Board, depth: int, alpha: float, beta: float,
         is_maximizing: bool, me: int
     ) -> float:
+        """Tìm kiếm đệ quy với cận dưới `alpha` (MAX) và cận trên `beta` (MIN)."""
         self.nodes_visited += 1
 
         if board.is_terminal or depth == 0:
@@ -72,6 +74,7 @@ class AlphaBetaAgent:
             return value
 
     def _evaluate(self, board: Board, me: int) -> float:
+        """Lượng giá trạng thái bàn cờ từ góc nhìn `me`."""
         if self.eval_fn:
             return self.eval_fn(board, me)
         if board.winner == me:

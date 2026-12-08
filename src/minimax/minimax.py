@@ -40,6 +40,7 @@ class MinimaxAgent:
         return best_move
 
     def _minimax(self, board: Board, depth: int, is_maximizing: bool, me: int) -> float:
+        """Duyệt đệ quy toàn bộ cây trò chơi tới độ sâu `depth` hoặc trạng thái kết thúc."""
         self.nodes_visited += 1
 
         if board.is_terminal or depth == 0:
@@ -62,6 +63,7 @@ class MinimaxAgent:
             return best
 
     def _evaluate(self, board: Board, me: int) -> float:
+        """Lượng giá trạng thái bàn cờ từ góc nhìn `me`."""
         if self.eval_fn:
             return self.eval_fn(board, me)
         # Hàm mặc định đơn giản
