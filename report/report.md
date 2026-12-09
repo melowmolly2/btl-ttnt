@@ -335,6 +335,8 @@ Snapshot after `iterations = 1000`, `c = 1.0` on the 3×3 test state (X at `(1,1
 
 We implemented and evaluated Minimax with Alpha-Beta pruning and MCTS-UCT on 3×3 Tic-Tac-Toe, 15×15 Gomoku, and 10×9 Xiangqi. Alpha-Beta prunes 71.8% of nodes on 3×3 (depth 4), 88.0% on 15×15 (depth 3), and 81.8% on Xiangqi (depth 3; 92.4% with TT, Quiescence, and Move Ordering). On 3×3, MCTS-UCT reaches 0 losses against both random play (≥ 500 iterations) and optimal depth-9 Alpha-Beta (≥ 1000 iterations). On 15×15, heuristic rollout improves win rate by +16.0% and Progressive Bias reaches 98.0% at 150 iterations. Extending the framework to Xiangqi shows that MCTS easily beats random opponents (90–100%) once reward saturation and tie-breaking are fixed, while tactical search with Alpha-Beta, Quiescence, and Move Ordering remains dominant at low compute budgets in sharp tactical games.
 
+**Use of AI Tools:** The authors independently designed the methodology, implemented the experiments, and take full responsibility for all technical content and results. AI tools were used solely to assist with code review, LaTeX formatting, and language editing.
+
 ---
 
 ## References

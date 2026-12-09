@@ -465,6 +465,9 @@ Engine AI(d=3) vs AB(d=2) & 50/0/0 & \textbf{100,0\%} & 55,7 & 46,4 \\
 \section{Kết luận}
 Chúng tôi đã cài đặt và đánh giá Minimax cắt tỉa Alpha-Beta cùng MCTS-UCT trên Tic-Tac-Toe $3\times 3$, Gomoku $15\times 15$ và Cờ Tướng $10\times 9$. Alpha-Beta cắt giảm $71{,}8\%$ số nút trên $3\times 3$ (độ sâu $4$), $88{,}0\%$ trên $15\times 15$ (độ sâu $3$) và $81{,}8\%$ trên Cờ Tướng (độ sâu $3$; $92{,}4\%$ khi kết hợp TT, Quiescence và Move Ordering). Trên bàn $3\times 3$, MCTS-UCT đạt $0$ ván thua trước cả đối thủ ngẫu nhiên ($\ge 500$ vòng lặp) lẫn Alpha-Beta tối ưu độ sâu $9$ ($\ge 1000$ vòng lặp). Trên bàn $15\times 15$, rollout heuristic tăng tỷ lệ thắng $+16{,}0\%$ và Progressive Bias đạt $98{,}0\%$ ở $150$ vòng lặp. Trên Cờ Tướng, chuẩn hóa phần thưởng và phá hòa $(N, W)$ giúp MCTS thắng $90$--$100\%$ trước đối thủ ngẫu nhiên, trong khi Negamax-TT+QS vẫn vượt trội trong đối đầu chiến thuật trực tiếp.
 
+\section*{Tuyên bố sử dụng công cụ hỗ trợ}
+Nhóm tác giả tự thiết kế, triển khai, chạy toàn bộ thực nghiệm và chịu trách nhiệm hoàn toàn về nội dung khoa học của bài báo. Công cụ AI chỉ được sử dụng ở mức hỗ trợ rà soát mã nguồn, định dạng LaTeX và biên tập câu chữ.
+
 \begin{thebibliography}{00}
 \bibitem{auer2002} P. Auer, N. Cesa-Bianchi, and P. Fischer, ``Finite-time analysis of the multiarmed bandit problem,'' \emph{Machine Learning}, vol. 47, no. 2--3, pp. 235--256, 2002.
 \bibitem{kocsis2006} L. Kocsis and C. Szepesv\'ari, ``Bandit based Monte-Carlo planning,'' in \emph{Proc. ECML}, 2006, pp. 282--293.
