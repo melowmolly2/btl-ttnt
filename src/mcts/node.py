@@ -123,4 +123,6 @@ class MCTSNode:
 
     def __repr__(self) -> str:
         m = self.move
+        if self.parent is None:
+            return f"MCTSNode(root, W={self.W:.1f}, N={self.N})"
         return f"MCTSNode(move={m}, W={self.W:.1f}, N={self.N}, uct={self.uct_score():.3f})"

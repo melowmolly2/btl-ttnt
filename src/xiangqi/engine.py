@@ -594,10 +594,10 @@ class AI:
                     it_best, it_score = m, score
                     if score > alpha:
                         alpha = score
-            if it_best is not None:
+            if not self.stopped and it_best is not None:
+                best_move, best_score, done_depth = it_best, it_score, depth
+            elif done_depth == 0 and it_best is not None:
                 best_move, best_score = it_best, it_score
-                if not self.stopped:
-                    done_depth = depth
             if self.stopped or abs(best_score) >= MATE_BOUND:
                 break
         return SearchResult(best_move, best_score, done_depth, self.nodes, time.time() - start)

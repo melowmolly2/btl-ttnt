@@ -66,6 +66,8 @@ class Board:
 
     def make_move(self, row: int, col: int) -> bool:
         """Đặt quân. Trả về True nếu hợp lệ."""
+        if not (0 <= row < self.size and 0 <= col < self.size):
+            return False
         if self.board[row, col] != EMPTY or self._winner is not None:
             return False
         self.board[row, col] = self.current_player

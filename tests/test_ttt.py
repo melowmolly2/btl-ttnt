@@ -5,12 +5,15 @@ Chạy: python tests/test_ttt.py
 import os
 import sys
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
 
 from src.game.board import Board, O, X
 from src.mcts.mcts import MCTSAgent
-from src.mcts.node import UCT_VARIANTS
+from src.mcts.node import MCTSNode, UCT_VARIANTS
 from src.mcts.rollout import heuristic_rollout, random_rollout
 from src.minimax.alpha_beta import AlphaBetaAgent
 from src.minimax.minimax import MinimaxAgent
@@ -78,6 +81,23 @@ def test_mcts_all_uct_variants():
         mv = ag.get_move(b)
         assert mv in legal
         assert len(ag.last_root_stats) > 0
+
+
+def test_board_out_of_bounds_rejected():
+    b = Board(size=3, win_len=3)
+    assert not b.make_move(-1, 0)
+    assert not b.make_move(0, -1)
+    assert not b.make_move(3, 0)
+    assert not b.make_move(0, 3)
+    assert len(b.move_history) == 0
+
+
+def test_mcts_root_repr():
+    b = Board(size=3, win_len=3)
+    root = MCTSNode(b)
+    root.N = 10
+    root.W = 5.5
+    assert "root" in repr(root)
 
 
 if __name__ == "__main__":

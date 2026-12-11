@@ -5,6 +5,9 @@ Chạy: python tests/test_xiangqi.py (thêm 'full' để chạy perft depth 4)
 import os
 import sys
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
 

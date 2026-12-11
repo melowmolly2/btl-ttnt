@@ -330,6 +330,8 @@ class SetupScreen(tk.Toplevel):
             return AgentWrapper(ag, "xiangqi_engine", format_move=fmt), f"Engine AI({lvl})"
         if t in ("Minimax", "Alpha-Beta"):
             d = getattr(self, f"{attr}_depth").get()
+            if d < 1:
+                raise ValueError("Độ sâu (Depth) phải là số nguyên dương (>= 1).")
             eval_fn = material_eval if is_xq else evaluate
             ag = (MinimaxAgent if t == "Minimax" else AlphaBetaAgent)(
                 max_depth=d, eval_fn=eval_fn)
@@ -339,6 +341,10 @@ class SetupScreen(tk.Toplevel):
         # MCTS
         iters = getattr(self, f"{attr}_iters").get()
         c = getattr(self, f"{attr}_c").get()
+        if iters < 1:
+            raise ValueError("Số vòng lặp (Iterations) phải là số nguyên dương (>= 1).")
+        if not math.isfinite(c) or c < 0:
+            raise ValueError("Hằng số khám phá C phải là số thực không âm (>= 0).")
         heur = getattr(self, f"{attr}_heur").get()
         variant = getattr(self, f"{attr}_variant").get()
         if is_xq:
@@ -353,23 +359,30 @@ class SetupScreen(tk.Toplevel):
 
     def _start(self):
         mode = self.mode_var.get()
-        if mode == "ttt":
-            size = self.size_var.get()
-            win_len = self.win_var.get()
-            if win_len > size:
-                messagebox.showerror("Lỗi", "Số quân thẳng hàng không được lớn hơn kích thước bàn!")
-                return
-            ax, nx = self._build_agent("x", mode)
-            ao, no = self._build_agent("o", mode)
-            self.destroy()
-            self.on_start(mode, ax, ao, nx, no, {"size": size, "win_len": win_len})
-        else:
-            max_plies = self.max_plies_var.get()
-            use_han = self.han_var.get()
-            ar, nr = self._build_agent("x", mode)
-            ab, nb = self._build_agent("o", mode)
-            self.destroy()
-            self.on_start(mode, ar, ab, nr, nb, {"max_plies": max_plies, "use_han": use_han})
+        try:
+            if mode == "ttt":
+                size = self.size_var.get()
+                win_len = self.win_var.get()
+                if size < 3 or win_len < 3:
+                    raise ValueError("Kích thước bàn và số quân thẳng hàng phải >= 3.")
+                if win_len > size:
+                    raise ValueError("Số quân thẳng hàng không được lớn hơn kích thước bàn!")
+                ax, nx = self._build_agent("x", mode)
+                ao, no = self._build_agent("o", mode)
+                self.destroy()
+                self.on_start(mode, ax, ao, nx, no, {"size": size, "win_len": win_len})
+            else:
+                max_plies = self.max_plies_var.get()
+                if max_plies < 2:
+                    raise ValueError("Giới hạn số nước (hòa) phải >= 2.")
+                use_han = self.han_var.get()
+                ar, nr = self._build_agent("x", mode)
+                ab, nb = self._build_agent("o", mode)
+                self.destroy()
+                self.on_start(mode, ar, ab, nr, nb, {"max_plies": max_plies, "use_han": use_han})
+        except (tk.TclError, ValueError) as exc:
+            msg = str(exc) if isinstance(exc, ValueError) else "Vui lòng nhập giá trị số hợp lệ cho các tham số."
+            messagebox.showerror("Lỗi nhập liệu", msg, parent=self)
 
 
 # ── Tic-Tac-Toe Game screen ───────────────────────────────────────────────────
